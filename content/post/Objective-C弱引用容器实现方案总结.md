@@ -142,7 +142,7 @@ release方法有两种
 
 可以在Xcode开启NSZombie（释放时转变为NSZombie并记录收到的消息）或Address Sanitizer（XCode 7以上）调试选项进行追踪过渡释放。
 
-同时，同CoreFoundation方法一样，需要在对象摧毁时移除出容器或置nil。详见[再谈Objective-C弱引用容器的实现-关联对象实现weak](https://nemocdz.github.io/My-blog/post/%E5%86%8D%E8%B0%88objective-c%E5%BC%B1%E5%BC%95%E7%94%A8%E5%AE%B9%E5%99%A8%E7%9A%84%E5%AE%9E%E7%8E%B0-%E5%85%B3%E8%81%94%E5%AF%B9%E8%B1%A1%E5%AE%9E%E7%8E%B0weak/)补充说明。
+同时，同CoreFoundation方法一样，需要在对象摧毁时移除出容器或置nil。详见[再谈Objective-C弱引用容器的实现-关联对象实现weak](https://nemocdz.github.io/post/%E5%86%8D%E8%B0%88objective-c%E5%BC%B1%E5%BC%95%E7%94%A8%E5%AE%B9%E5%99%A8%E7%9A%84%E5%AE%9E%E7%8E%B0-%E5%85%B3%E8%81%94%E5%AF%B9%E8%B1%A1%E5%AE%9E%E7%8E%B0weak/)补充说明。
 
 **笔者不推荐这种方式实现，因为在使用时必须十分小心，而团队维护也容易不小心和系统Api混合使用。**
 
