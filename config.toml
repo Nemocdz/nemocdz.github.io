@@ -74,7 +74,7 @@ copyright = "© 2018 Nemocdz"
 
   # Bing Webmaster
   # https://www.bing.com/toolbox/webmaster/
-  msValidate = "22596E34341DD1D17D6022C44647E587"
+  msValidate = "42FB873348345E1A196D7F595FFB7126"
 
   # Baidu Webmaster (China Only)
   # https://zhanzhang.baidu.com/
@@ -86,7 +86,7 @@ copyright = "© 2018 Nemocdz"
 
   # 360 Webmaster (China Only)
   # http://zhanzhang.so.com/
-  # soSiteVerification = "b7ab3b4c2edbc856642004d1b8c27a91"
+  soSiteVerification = "699b5919746ff9568f6484fcec29f386"
 
   # Baidu Tongji (China Only)
   # https://tongji.baidu.com/
