@@ -18,7 +18,7 @@ disqusShortname = "https-nemocdz-github-io-my-blog"
 #googleAnalytics = "UA-XXXXXXXX-X"
 
 # Copyright of your post
-#copyright = "© This post is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License，please give source if you likes to quote or reproduce."
+copyright = "© 2018 Nemocdz"
 
 # Initial site menu, you can extend menu with content.
 [[menu.main]]
@@ -27,11 +27,9 @@ disqusShortname = "https-nemocdz-github-io-my-blog"
   identifier = "home"
   url = "/"
 
-# [[menu.main]]
-#  name = "Works"
-#  weight = 20
-#  identifier = "works"
-#  url = "https://github.com/laozhu"
+[sitemap]
+  changefreq = "weekly"
+  filename = "sitemap.xml"
 
 # Add your own params here
 [params]
@@ -66,9 +64,9 @@ disqusShortname = "https-nemocdz-github-io-my-blog"
   # bilibili = "bilibili_id_number"
 
   # Changyan Comments (China Only)
-  changyan = false
-  changyanId = "cyt3toRiB"
-  changyanConf = "prod_0908b1cb9a581501753cce1ed074dbe3"
+  # changyan = false
+  # changyanId = "cyt3toRiB"
+  # changyanConf = "prod_0908b1cb9a581501753cce1ed074dbe3"
 
   # Google Webmaster
   # https://www.google.com/webmasters/
@@ -84,7 +82,7 @@ disqusShortname = "https-nemocdz-github-io-my-blog"
 
   # Sogou Webmaster (China Only)
   # http://zhanzhang.sogou.com/
-  # sogouSiteVerification = "m2jktMQTZm"
+  sogouSiteVerification = "YPqjjJgiSh"
 
   # 360 Webmaster (China Only)
   # http://zhanzhang.so.com/
