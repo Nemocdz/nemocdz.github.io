@@ -1,4 +1,4 @@
-baseURL = "https://nemocdz.github.io/My-blog/"
+baseURL = "https://nemocdz.github.io"
 languageCode = "zh-cn"
 title = "Nemocdz's Blog"
 theme = "hugo-nuo"
@@ -8,7 +8,7 @@ pygmentsuseclasses = true
 PygmentsCodeFences = true
 canonifyurls = true
 
-publishDir = "docs"
+publishDir = "public"
 defaultContentLanguage ="zh-cn"
 
 # Disqus Username
