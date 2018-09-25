@@ -8,6 +8,8 @@ draft: false
 
 在WebView设置Proxy的方式，就是对请求进行拦截并重新处理。还有一种全局的实现方案，使用iOS9以后才有的NetworkExtension，但是这种方案会在用户看来像是个微皮恩的App，不友好且太重了。
 
+<!--more-->
+
 ### 使用URLProtocol
 
 #### 1. 自定义URLProtocol
