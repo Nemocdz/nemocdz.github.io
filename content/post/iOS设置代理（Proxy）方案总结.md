@@ -51,7 +51,7 @@ override class func canInit(with request: URLRequest) -> Bool {
          return false
     }
         
-    guard scheme == "http", scheme == "https" else {
+    guard scheme == "http" || scheme == "https" else {
           return false
     }
         
@@ -106,7 +106,7 @@ extension HttpProxyProtocol: URLSessionDataDelegate{
     }
     
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        client?.urlProtocol(self, didLoad: data as Data)
+        client?.urlProtocol(self, didLoad: data)
     }
 }
 
@@ -134,8 +134,8 @@ ProxySessionManager主要就是对外提供接口，对外层隐藏细节，将D
 
 ```swift
 class ProxySessionManager: NSObject {
-    var host = ""
-    var port = 0
+    var host: String?
+    var port: Int?
     
     static let shared = ProxySessionManager()
     private override init() {}
@@ -159,15 +159,44 @@ class ProxySessionManager: NSObject {
         return dataTask
     }
 }
+```
+
+而对Session的connectionProxyDictionary的设置的Key，没有HTTPS的。查看CFNetwork里的常量定义，发现有`kCFNetworkProxiesHTTPSEnable`，但是在iOS上被标记为不可用，只可以在MacOS上使用，那么我们其实可以直接取这个常量的值进行设置，下面总结了相关的常量里的对应的值。
+
+| Raw值           | CFNetwork/CFProxySupport.h     | CFNetwork/CFHTTPStream.h CFNetwork/CFSocketStream.h |
+| --------------- | ------------------------------ | --------------------------------------------------- |
+| `"HTTPEnable"`  | `kCFNetworkProxiesHTTPEnable`  | N/A                                                 |
+| `"HTTPProxy"`   | `kCFNetworkProxiesHTTPProxy`   | `kCFStreamPropertyHTTPProxyHost`                    |
+| `"HTTPPort"`    | `kCFNetworkProxiesHTTPPort`    | `kCFStreamPropertyHTTPProxyPort`                    |
+|                 |                                |                                                     |
+| `"HTTPSEnable"` | `kCFNetworkProxiesHTTPSEnable` | N/A                                                 |
+| `"HTTPSProxy"`  | `kCFNetworkProxiesHTTPSProxy`  | `kCFStreamPropertyHTTPSProxyHost`                   |
+| `"HTTPSPort"`   | `kCFNetworkProxiesHTTPSPort`   | `kCFStreamPropertyHTTPSProxyPort`                   |
+|                 |                                |                                                     |
+| `"SOCKSEnable"` | `kCFNetworkProxiesSOCKSEnable` | N/A                                                 |
+| `"SOCKSProxy"`  | `kCFNetworkProxiesSOCKSProxy`  | `kCFStreamPropertySOCKSProxyHost`                   |
+| `"SOCKSPort"`   | `kCFNetworkProxiesSOCKSPort`   | `kCFStreamPropertySOCKSProxyPort`                   |
+
+这样我们就可以拓展两个Extension方法了。
+
+```swift
+fileprivate let httpProxyKey = kCFNetworkProxiesHTTPEnable as String
+fileprivate let httpHostKey = kCFNetworkProxiesHTTPProxy as String
+fileprivate let httpPortKey = kCFNetworkProxiesHTTPPort as String
+fileprivate let httpsProxyKey = "HTTPSEnable"
+fileprivate let httpsHostKey = "HTTPSProxy"
+fileprivate let httpsPortKey = "HTTPSPort"
 
 extension URLSessionConfiguration{
-    class func proxyConfig(_ host: String, _ port: Int) -> URLSessionConfiguration{
+    class func proxyConfig(_ host: String?, _ port: Int?) -> URLSessionConfiguration{
         let config = URLSessionConfiguration.ephemeral
-        if !host.isEmpty, port != 0{
-            let httpProxyKey = kCFNetworkProxiesHTTPEnable as String
-            let hostKey = kCFNetworkProxiesHTTPProxy as String
-            let portKey = kCFNetworkProxiesHTTPPort as String
-            let proxyDict:[String:Any] = [httpProxyKey: true,hostKey: host, portKey: port]
+        if let host = host, let port = port {
+            let proxyDict:[String:Any] = [httpProxyKey: true,
+                                          httpHostKey: host,
+                                          httpPortKey: port,
+                                          httpsProxyKey: true,
+                                          httpsHostKey: host,
+                                          httpsPortKey: port]
             config.connectionProxyDictionary = proxyDict
         }
         return config
@@ -175,25 +204,25 @@ extension URLSessionConfiguration{
 }
 
 extension URLSession{
-    func isProxyConfig(_ aHost: String, _ aPort: Int) -> Bool{
-        guard let proxyDic = self.configuration.connectionProxyDictionary else {
-            return false
-        }
-        let hostKey = kCFNetworkProxiesHTTPProxy as String
-        let portKey = kCFNetworkProxiesHTTPPort as String
-        guard let host = proxyDic[hostKey] as? String, let port = proxyDic[portKey] as? Int else{
-            if aHost.isEmpty, aPort == 0{
+    func isProxyConfig(_ aHost: String?, _ aPort: Int?) -> Bool{
+        if self.configuration.connectionProxyDictionary == nil && aHost == nil && aPort == nil {
+            return true
+        } else {
+            guard let proxyDic = self.configuration.connectionProxyDictionary,
+                let aHost = aHost,
+                let aPort = aPort,
+                let host = proxyDic[httpHostKey] as? String,
+                let port = proxyDic[httpPortKey] as? Int else {
+                    return false
+            }
+            
+            if aHost == host, aPort == port{
                 return true
-            } else{
+            } else {
                 return false
             }
+            
         }
-        
-        guard host == aHost, port == aPort else {
-            return false
-        }
-        
-        return true
     }
 }
 ```
@@ -415,6 +444,8 @@ extension WKWebViewConfiguration{
 总结了相关代码在[Demo](https://github.com/Nemocdz/iOSHttpProxyDemo)里，可以直接使用HttpProxyProtocol，HttpProxyHandler，HttpProxySessionManager。
 
 ### Reference
+
+* [iOS App 通过代理服务器访问网络](https://www.jianshu.com/p/4012c8a4bee9)
 
 * [iOS any body knows how to add a proxy to NSURLRequest?](https://stackoverflow.com/questions/16847858/ios-any-body-knows-how-to-add-a-proxy-to-nsurlrequest)
 * [How to set Proxy in web-view swift?](https://stackoverflow.com/questions/38968040/how-to-set-proxy-in-web-view-swift)
