@@ -24,13 +24,13 @@ draft: false
 
 `Mirror` 允许类型用遵循 `CustomReflectable` 协议的方式提供一个自定义的表示方式。这给那些想表示得比内建形式更友好的类型提供一种有效的方法。 比如 `Array` 类型遵守 `CustomReflectable` 协议并且暴露其中的元素为无标签的 `Children`。`Dictionary` 使用这种方法暴露其中的键值对为带标签的 `Children`。
 
-每一种类型，`Mirror` 用一些魔法去生成一个基于其中的实际子元素的 `Children` 集合。对于结构体和类，`Children `为其中储存得属性值。对于元组，`Children` 为元组的子元素。枚举则是枚举的 case 和其关联的值（如果有的话）。
+每一种类型，`Mirror` 用一些魔法去生成一个基于其中的实际子元素的 `Children` 集合。对于结构体和类，`Children` 为其中储存得属性值。对于元组，`Children` 为元组的子元素。枚举则是枚举的 case 和其关联的值（如果有的话）。
 
 这些神奇的魔法是怎么工作的呢？让我们一起来了解一下。
 
 ## 代码结构
 
-反射的API有一部分是用 Swift 实现的，有一部分是用 C++ 实现的。Swift 更适合用在实现更 Swift 的接口，并让很多任务变得更简单。Swift 的运行时的底层是使用 C++ 实现的，但是在 Swift 中不能直接访问 C++ 的类，所以有一个 C 的连接层。反射的 Swift 实现在 [ReflectionMirror.swift](https://github.com/apple/swift/blob/master/stdlib/public/core/ReflectionMirror.swift)，C++ 实现在 [ReflectionMirror.mm](https://github.com/apple/swift/blob/master/stdlib/public/runtime/ReflectionMirror.mm)。
+反射的 API 有一部分是用 Swift 实现的，有一部分是用 C++ 实现的。Swift 更适合用在实现更 Swift 的接口，并让很多任务变得更简单。Swift 的运行时的底层是使用 C++ 实现的，但是在 Swift 中不能直接访问 C++ 的类，所以有一个 C 的连接层。反射的 Swift 实现在 [ReflectionMirror.swift](https://github.com/apple/swift/blob/master/stdlib/public/core/ReflectionMirror.swift)，C++ 实现在 [ReflectionMirror.mm](https://github.com/apple/swift/blob/master/stdlib/public/runtime/ReflectionMirror.mm)。
 
 这两部分实现通过一小组暴露给 Swift 的 C++ 函数连接起来。这些函数在 Swift 中被直接声明成指定的自定义符号，而这些名字的 C++ 函数会特意实现成可以被 Swift 直接调用，而不是使用 Swift 生成的 C 桥接层。这两部分的代码可以在不关心桥接机制会在幕后如何处理传递值的情况下交互，但仍需要准确的知道 Swift 应该如何传递参数和返回值。除非你使用需要它的运行时代码，否则别私底下尝试这些。
 
@@ -50,7 +50,7 @@ intptr_t swift_reflectionMirror_count(OpaqueValue *value,
                                       const Metadata *T) {
 ```
 
-`SWIFT_CC(swift) `告诉编译器这个函数约定在 Swift 中调用而不是 C/C++ 中。`SWIFT_RUNTIME_STDLIB_INTERFACE` 标记这是个函数是 Swift 侧的接口一部分，并且有 `extern "C"` 的作用从而允许 C++ 的名字修饰，并确定这个函数会有在 Swift 侧有预期的符号。C++ 的参数会特意去匹配在 Swift 中声明的函数调用。当 Swift 调用 `_getChildCount` 时，C++ 会用包含的 Swift 值指针的 `value` ，包含类型参数的 `type` ， 包含类型相应的范型 `<T>` 的 `T` ，去调用此函数。
+`SWIFT_CC(swift)` 告诉编译器这个函数约定在 Swift 中调用而不是 C/C++ 中。`SWIFT_RUNTIME_STDLIB_INTERFACE` 标记这是个函数是 Swift 侧的接口一部分，并且有 `extern "C"` 的作用从而允许 C++ 的名字修饰，并确定这个函数会有在 Swift 侧有预期的符号。C++ 的参数会特意去匹配在 Swift 中声明的函数调用。当 Swift 调用 `_getChildCount` 时，C++ 会用包含的 Swift 值指针的 `value` ，包含类型参数的 `type` ， 包含类型相应的范型 `<T>` 的 `T` ，去调用此函数。
 
 整个 `Mirror` 的在 Swift 和 C++ 之间的接口由以下函数组成：
 
@@ -97,9 +97,9 @@ auto call(OpaqueValue *passedValue, const Metadata *T, const Metadata *passedTyp
           const F &f) -> decltype(f(nullptr))
 ```
 
-`passedValue` 是实际需要传入的Swift的值的指针。`T` 是该值得静态类型，对应 Swift 中的范型参数`<T>`。`passedType` 是被显式传递进 Swift 侧并且会实际应用在反射过程中的类型（这个类型和在使用 `Mirror` 作为父类的实例在实际运行时的对象类型不一样）。最后，`f `参数会传递这个函数查找到的会被调用的实现的对象引用。然后这个函数会返回当这个 `f `参数调用时的返回值，可以让使用者更方便的获得返回值。
+`passedValue` 是实际需要传入的Swift的值的指针。`T` 是该值得静态类型，对应 Swift 中的范型参数 `<T>`。`passedType` 是被显式传递进 Swift 侧并且会实际应用在反射过程中的类型（这个类型和在使用 `Mirror` 作为父类的实例在实际运行时的对象类型不一样）。最后，`f` 参数会传递这个函数查找到的会被调用的实现的对象引用。然后这个函数会返回当这个 `f` 参数调用时的返回值，可以让使用者更方便的获得返回值。
 
-`call `的实现并没有想象中那么令人激动。主要是一个大型的 `switch` 声明和一些额外的代码去处理特殊的情况。重要的是它会用一个 `ReflectionMirrorImpl` 的子类实例去结束调用 `f`，然后会调用这个实例上的方法去让真正的工作完成。
+`call` 的实现并没有想象中那么令人激动。主要是一个大型的 `switch` 声明和一些额外的代码去处理特殊的情况。重要的是它会用一个 `ReflectionMirrorImpl` 的子类实例去结束调用 `f`，然后会调用这个实例上的方法去让真正的工作完成。
 
 这是 `ReflectionMirrorImpl`，接口的所有东西都要传入：
 
@@ -148,7 +148,7 @@ struct TupleImpl : ReflectionMirrorImpl {
 
 虽然用硬编码的常量看起来不是很常见，不过这样做可以完全在同一个地方给 C++ 和 Swift 这个值的引用，并且他们不需要使用桥接层进行交互，这还算是一个合理的选择。
 
-接下来是 `count` 方法。此时我们知道 `type` 实际上是一个 `TupleTypeMetadata` 类型的指针而不仅仅是一个 `Metadata ` 类型的指针。`TupleTypeMetadata `有一个记录元组的元素数量的 `NumElements` 字段，然后这个方法就完成了：
+接下来是 `count` 方法。此时我们知道 `type` 实际上是一个 `TupleTypeMetadata` 类型的指针而不仅仅是一个 `Metadata` 类型的指针。`TupleTypeMetadata` 有一个记录元组的元素数量的 `NumElements` 字段，然后这个方法就完成了：
 
 ```c++
 intptr_t count() {
@@ -157,7 +157,7 @@ intptr_t count() {
   }
 ```
 
-`subscript `方法会做更多一点的工作。它也从一样的的 `static_cast` 函数开始：
+`subscript` 方法会做更多一点的工作。它也从一样的的 `static_cast` 函数开始：
 
 ```c++
 AnyReturn subscript(intptr_t i, const char **outName,
@@ -205,7 +205,7 @@ if (i < 0 || (size_t)i > Tuple->NumElements)
     }
 ```
 
-因为要将 Swift 和 C++ 交叉使用，所以不能享受一些方便的特性比如自动内存管理。Swift 有 ARC，C++ 有 RALL， 但是这两种技术没办法兼容。``outFreeFunc ``允许 C++ 的代码提供一个函数给调用者用来释放返回的名字。标签需要使用 `free` 进行释放，所以设置给 `*outFreeFunc` 相应的值如下：
+因为要将 Swift 和 C++ 交叉使用，所以不能享受一些方便的特性比如自动内存管理。Swift 有 ARC，C++ 有 RALL， 但是这两种技术没办法兼容。`outFreeFunc` 允许 C++ 的代码提供一个函数给调用者用来释放返回的名字。标签需要使用 `free` 进行释放，所以设置给 `*outFreeFunc` 相应的值如下：
 
 ```c++
 *outFreeFunc = [](const char *str) { free(const_cast<char *>(str)); };
@@ -224,7 +224,7 @@ auto &elt = Tuple->getElement(i);
     auto *eltData = reinterpret_cast<const OpaqueValue *>(bytes + elt.Offset);
 ```
 
-`elt `还包含了元素的类型。可以通过类型和值的指针，去构造一个包括这个值新的 `Any` 对象。这个类型有可以分配内存并初始化包含给定类型的值的储存字段的函数指针。用这些函数拷贝值为 `Any` 类型的对象，然后返回 `Any` 给调用者。代码是这样的：
+`elt` 还包含了元素的类型。可以通过类型和值的指针，去构造一个包括这个值新的 `Any` 对象。这个类型有可以分配内存并初始化包含给定类型的值的储存字段的函数指针。用这些函数拷贝值为 `Any` 类型的对象，然后返回 `Any` 给调用者。代码是这样的：
 
 ```c++
     Any result;
@@ -278,7 +278,7 @@ void swift::_swift_getFieldAt(
   auto &cache = FieldCache.get();
 ```
 
-如果缓存中已经有字段描述符，调用`getFieldAt`来获得：
+如果缓存中已经有字段描述符，调用 `getFieldAt` 来获得：
 
 ```c++
   if (auto Value = cache.FieldCache.find(base)) {
@@ -336,7 +336,7 @@ void swift::_swift_getFieldAt(
 }
 ```
 
-值得注意的是字段描述符的查找过程。`getFieldAt `帮助方法将字段描述符转化为名字和回调中返回的字段类型。开始它会从字段描述符中请求字段的引用：
+值得注意的是字段描述符的查找过程。`getFieldAt` 帮助方法将字段描述符转化为名字和回调中返回的字段类型。开始它会从字段描述符中请求字段的引用：
 
 ```c++
   auto getFieldAt = [&](const FieldDescriptor &descriptor) {
@@ -358,7 +358,7 @@ void swift::_swift_getFieldAt(
     }
 ```
 
-字段的引用将字段类型储存为一个符号修饰的名字。因为回调预期的是元数据的指针，所以符号修饰的名字必须被转化为一个真实的类型。`_getTypeByMangledName `函数处理了大部分工作，不过需要调用者解决这个类型用的所有范型参数。这个工作需要将这个类型的所有范型的上下文抽离出来：
+字段的引用将字段类型储存为一个符号修饰的名字。因为回调预期的是元数据的指针，所以符号修饰的名字必须被转化为一个真实的类型。`_getTypeByMangledName` 函数处理了大部分工作，不过需要调用者解决这个类型用的所有范型参数。这个工作需要将这个类型的所有范型的上下文抽离出来：
 
 ```c++
     std::vector<const ContextDescriptor *> descriptorPath;
@@ -483,7 +483,7 @@ struct StructImpl : ReflectionMirrorImpl {
   }
 ```
 
-像之前那样，`subscript `方法是比较复杂的部分。它开始也是类似的，做边界检查和查找偏移值：
+像之前那样，`subscript` 方法是比较复杂的部分。它开始也是类似的，做边界检查和查找偏移值：
 
 ```c++
   AnyReturn subscript(intptr_t i, const char **outName,
@@ -515,7 +515,7 @@ struct StructImpl : ReflectionMirrorImpl {
       auto *fieldData = reinterpret_cast<OpaqueValue *>(bytes + fieldOffset);
 ```
 
-这里有一个额外的步骤去拷贝字段的值到 `Any` 类型的返回值来处理弱引用。`loadSpecialReferenceStorage `方法处理这种情况。如果值没有被载入的话那么那个值用普通的储存，并且以普通的方式拷贝到返回值：
+这里有一个额外的步骤去拷贝字段的值到 `Any` 类型的返回值来处理弱引用。`loadSpecialReferenceStorage` 方法处理这种情况。如果值没有被载入的话那么那个值用普通的储存，并且以普通的方式拷贝到返回值：
 
 ```c++
       bool didLoad = loadSpecialReferenceStorage(fieldData, fieldInfo, &result);
@@ -583,9 +583,9 @@ enum Foo {
 }
 ```
 
-当`Foo`类型的值使用 mirror 时，mirror 会显示 `Foo.bar` 没有子元素，`Foo.baz` 有一个 `Int `类型的元素，`Foo.quux` 有一个 `(String, String)` 类型的元素。相同的子标签和类型的类和结构体的值有着相同字段，但同一个类型的不同的枚举 case 不是这样的。关联的值也可能是间接的，所以需要一些特殊处理。
+当 `Foo` 类型的值使用 mirror 时，mirror 会显示 `Foo.bar` 没有子元素，`Foo.baz` 有一个 `Int` 类型的元素，`Foo.quux` 有一个 `(String, String)` 类型的元素。相同的子标签和类型的类和结构体的值有着相同字段，但同一个类型的不同的枚举 case 不是这样的。关联的值也可能是间接的，所以需要一些特殊处理。
 
-`enum `的反射需要四部分核心的信息：case 的名字，tag（表示该值储存的枚举 case 的数字），payload 的类型，是否是间接的 payload。`getInfo `方法获取这些值：
+`enum` 的反射需要四部分核心的信息：case 的名字，tag（表示该值储存的枚举 case 的数字），payload 的类型，是否是间接的 payload。`getInfo` 方法获取这些值：
 
 ```c++
 const char *getInfo(unsigned *tagPtr = nullptr,
@@ -599,7 +599,7 @@ tag 从请求元数据直接检索而来：
   unsigned tag = type->vw_getEnumTag(value);
 ```
 
-其它信息用 `_swift_getFieldAt` 检索而来。将 tag 作为 field index 来调用，就会提供合适的信息：
+其它信息用 `_swift_getFieldAt` 检索而来。将 tag 作为字段索引来调用，就会提供合适的信息：
 
 ```c++
   const Metadata *payloadType = nullptr;
@@ -678,7 +678,7 @@ AnyReturn subscript(intptr_t i, const char **outName,
   *outFreeFunc = nullptr;
 ```
 
-似曾相识的方式被用在将 payload 返回为 `Any`类型的对象：
+似曾相识的方式被用在将 payload 返回为 `Any` 类型的对象：
 
 ```c++
   Any result;
@@ -697,7 +697,7 @@ AnyReturn subscript(intptr_t i, const char **outName,
 
 文件中还有三种其他的实现，每种几乎都没做什么事情。`ObjCClassImpl` 处理 Objective-C 的类。它甚至不去尝试返回任何子元素，因为 Objective-C 在 ivars 的内容上允许太多种补救方案了。Objective-C 的类允许保持野指针一直存在，并需要单独的逻辑让实现不要去碰那个值。因为这样的值尝试作为 `Mirror` 子元素返回，会违反 Swift 的安全性保证。因为没有办法可靠地去告知应该如何处理如果值出了问题，所以代码避开处理整个这种情况。
 
-`MetatypeImpl ` 处理元类型。如果将 `Mirror` 用在实际的类型，比如这样用 `Mirror(reflecting:String.self)`，这时就会用到它。第一反应是，它会在这时提供一些有用的信息。但实际上它仅仅返回空，甚至没有去尝试获取任何东西。同样的，`OpaqueImpl` 处理不透明的类型并返回空。
+`MetatypeImpl` 处理元类型。如果将 `Mirror` 用在实际的类型，比如这样用 `Mirror(reflecting:String.self)`，这时就会用到它。第一反应是，它会在这时提供一些有用的信息。但实际上它仅仅返回空，甚至没有去尝试获取任何东西。同样的，`OpaqueImpl` 处理不透明的类型并返回空。
 
 ## Swift 侧接口
 
@@ -710,7 +710,7 @@ internal init(internalReflecting subject: Any,
 {
 ```
 
-`subjectType `是将要被反射 `subject` 的值的类型。这通常是值的运行时类型，但如果调用者用 `superclassMirror` 去找到上面的类的层级，它可以是父类。如果调用者不传 入`subjectType`，代码会问 C++ 侧的代码要 `subject` 的类型：
+`subjectType` 是将要被反射 `subject` 的值的类型。这通常是值的运行时类型，但如果调用者用 `superclassMirror` 去找到上面的类的层级，它可以是父类。如果调用者不传 入`subjectType`，代码会问 C++ 侧的代码要 `subject` 的类型：
 
 ```swift
   let subjectType = subjectType ?? _getNormalizedType(subject, type: type(of: subject))
@@ -726,9 +726,9 @@ internal init(internalReflecting subject: Any,
   self.children = Children(children)
 ```
 
-`getChild `函数是 C++ 的 `_getChild` 函数的简单封装，将标签名字中包含的 C 字符串转换成 Swift 字符串。
+`getChild` 函数是 C++ 的 `_getChild` 函数的简单封装，将标签名字中包含的 C 字符串转换成 Swift 字符串。
 
-`Mirror `有一个 `superclassMirror` 属性，会返回检查过类的层级结构里上一层的类的属性的 `Mirror` 对象。在内部，它有一个 `_makeSuperclassMirror` 属性保存着一个按需求构建父类的 `Mirror` 的闭包。闭包一开始会获取 `subjectType` 的父类。非类的类型和没有父类的类没有父类的 Mirror，所以他们会获取到 `nil`:
+`Mirror` 有一个 `superclassMirror` 属性，会返回检查过类的层级结构里上一层的类的属性的 `Mirror` 对象。在内部，它有一个 `_makeSuperclassMirror` 属性保存着一个按需求构建父类的 `Mirror` 的闭包。闭包一开始会获取 `subjectType` 的父类。非类的类型和没有父类的类没有父类的 Mirror，所以他们会获取到 `nil`:
 
 ```swift
   self._makeSuperclassMirror = {
@@ -780,4 +780,4 @@ internal init(internalReflecting subject: Any,
 
 ## 结论
 
-Swift 丰富的元数据类型大多数在幕后存在，为像协议一致性检查和泛型类型解决这样的事提供支持。其中某些通过 `Mirror`类 型暴露给用户，从而允许在运行时检查任意值。对于静态类型的 Swift 生态来说，这种方式一开始看起来有点奇怪和神秘，但根据已经存在的信息来看，它其实是个简单直接的应用。这个实现的探索旅程应该会帮助大家了解神秘之处，并在使用 `Mirror` 时可以意识到背后正在进行着什么。
+Swift 丰富的元数据类型大多数在幕后存在，为像协议一致性检查和泛型类型解决这样的事提供支持。其中某些通过 `Mirror` 类 型暴露给用户，从而允许在运行时检查任意值。对于静态类型的 Swift 生态来说，这种方式一开始看起来有点奇怪和神秘，但根据已经存在的信息来看，它其实是个简单直接的应用。这个实现的探索旅程应该会帮助大家了解神秘之处，并在使用 `Mirror` 时可以意识到背后正在进行着什么。
