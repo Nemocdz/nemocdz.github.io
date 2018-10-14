@@ -1,12 +1,13 @@
 ---
-title: "iOS中实现多列联动的PickerView"
+title: "iOS 中实现多列联动的 PickerView"
 date: 2017-03-29T01:33:13+08:00
 draft: false
 ---
 
-去年年底写了一个自定义的PickerView，[文章](https://nemocdz.github.io/post/ios%E4%B8%AD%E7%AE%80%E5%8D%95%E5%B0%81%E8%A3%85%E8%87%AA%E5%AE%9A%E4%B9%89pickerview/)在这里。当时对Block和各种复用思想还理解很浅薄，只是单纯的实现了一个单列数据的Picker，前几天还看到评论有人给我提了些建议，便花了一天时间做了些升级，做了多列联动的实现。多列联动的Picker很常见，比如用在地址选择，如省-市-区中。网上搜索的例子要不是只写死指定的列数，要不然就是指定数据格式严格而复杂。我的强迫症又犯了，要写，就写一个，简单而且，能无限列联动的。
+去年年底写了一个自定义的 PickerView，[文章](https://nemocdz.github.io/post/ios%E4%B8%AD%E7%AE%80%E5%8D%95%E5%B0%81%E8%A3%85%E8%87%AA%E5%AE%9A%E4%B9%89pickerview/)在这里。当时对 Block 和各种复用思想还理解很浅薄，只是单纯的实现了一个单列数据的 Picker，前几天还看到评论有人给我提了些建议，便花了一天时间做了些升级，做了多列联动的实现。多列联动的 Picker 很常见，比如用在地址选择，如省-市-区中。网上搜索的例子要不是只写死指定的列数，要不然就是指定数据格式严格而复杂。我的强迫症又犯了，要写，就写一个，简单而且，能无限列联动的。
 
-<!--more-->样子如下：
+<!--more-->
+样子如下：
 
 ![](https://ww4.sinaimg.cn/large/006tNc79ly1fe330ca1zjg30ca0m8wil.gif)
 
@@ -16,7 +17,7 @@ draft: false
 
 ![](https://ws4.sinaimg.cn/large/006tKfTcgy1fi1a6r35ztj30m60e6wgr.jpg)
 
-而对于文件的目录结构的获取，由于之前在公司开发过日志模块的相关组件，还残存着记忆。主要思路就是遍历+递归。那么构建数据结构时，就很清晰了。新建一个NSObject的子类CDZPickerComponetObject，那么这个Model需要有些啥呢，就如文件夹一般，需要名字，用于显示在Picker上。还需要一个可以存放自身的数组，存放自己“文件夹“”里的“文件夹”。
+而对于文件的目录结构的获取，由于之前在公司开发过日志模块的相关组件，还残存着记忆。主要思路就是遍历+递归。那么构建数据结构时，就很清晰了。新建一个 NSObject 的子类 CDZPickerComponetObject，那么这个 Model 需要有些啥呢，就如文件夹一般，需要名字，用于显示在 Picker 上。还需要一个可以存放自身的数组，存放自己“文件夹”里的“文件夹”。
 
 ```objective-c
 @property (nonatomic, strong) NSMutableArray<CDZPickerComponentObject *> *subArray;
@@ -26,7 +27,7 @@ draft: false
 - (instancetype)initWithText:(NSString *)text;
 ```
 
-而对于外界，只要传入一个``NSArray<CDZPickerComponentObject *> *componetArray;``就可以里，这里面的object，想怎么嵌套怎么嵌套，比如
+而对于外界，只要传入一个 `NSArray<CDZPickerComponentObject *> *componetArray;` 就可以里，这里面的 object，想怎么嵌套怎么嵌套，比如
 
 ```objective-c
    CDZPickerComponentObject *guangdong = [[CDZPickerComponentObject alloc]initWithText:@"广东省"];
@@ -39,11 +40,11 @@ draft: false
 
 ### 实现Picker的几个关键方法
 
-在上篇[文章](http://www.jianshu.com/p/bf7f304ee308)里也提过，UIPickerView主要是实现其Delegate和DataSource的几个方法。
+在上篇[文章](http://www.jianshu.com/p/bf7f304ee308)里也提过，UIPickerView 主要是实现其 Delegate 和 DataSource 的几个方法。
 
-首先实现最简单的一个``- (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView``
+首先实现最简单的一个 `- (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView`
 
-这个方法返回的是列数，列数是什么，其实就是“文件夹”嵌套的层级，而我们只要对CDZPickerComponetObject取自身的任意一个数据，再重复操作并进行计数，取到没有subArray为止，便可以得到列数了。
+这个方法返回的是列数，列数是什么，其实就是“文件夹”嵌套的层级，而我们只要对 CDZPickerComponetObject 取自身的任意一个数据，再重复操作并进行计数，取到没有 subArray 为止，便可以得到列数了。
 
 先实现一个取自身数据的方法如下：
 
@@ -56,7 +57,7 @@ draft: false
 }
 ```
 
-循环操作即可，得到index即为列数，也就是树的深度。
+循环操作即可，得到 index 即为列数，也就是树的深度。
 
 ```objective-c
 CDZPickerComponentObject *object = self.componetArray.firstObject;
@@ -68,11 +69,11 @@ for (_numberOfComponents = 1;; _numberOfComponents++) {
 }
 ```
 
-接下来是``- (NSInteger)pickerView:(UIPickerView *)pickerView numberOfRowsInComponent:(NSInteger)component``先从第一行列考虑，第一列的行数，其实就是componetArray的个数，而其它列的行数呢，依赖于当前上一列选择的行数，所以我们需要先考虑所选择的行数。也就是，前面列的行数的组合，决定了当前列的数据个数。所以重要的是，前面列的组合，有了组合，当前列的情况就被确定下来了。而前面的组合那么多种，怎么确定呢？``- (NSInteger)selectedRowInComponent:(NSInteger)component; ``这个Api可以根据列数得到列数选择的行数，知道列数的组合后，我们就可以一层层找到每列的数组的个数，也就是行数。那每次获取行数都要一层层遍历么？我们可以把每列的数组，存放起来，也就是一个二维的数组，行数和列数，而每次改变某一列时，只要改变当列对应的数组，这样就不用每次遍历了。新增一个二维数组rowsArray。
+接下来是 `- (NSInteger)pickerView:(UIPickerView *)pickerView numberOfRowsInComponent:(NSInteger)component` 先从第一行列考虑，第一列的行数，其实就是 componetArray 的个数，而其它列的行数呢，依赖于当前上一列选择的行数，所以我们需要先考虑所选择的行数。也就是，前面列的行数的组合，决定了当前列的数据个数。所以重要的是，前面列的组合，有了组合，当前列的情况就被确定下来了。而前面的组合那么多种，怎么确定呢？ `- (NSInteger)selectedRowInComponent:(NSInteger)component;` 这个 API i可以根据列数得到列数选择的行数，知道列数的组合后，我们就可以一层层找到每列的数组的个数，也就是行数。那每次获取行数都要一层层遍历么？我们可以把每列的数组，存放起来，也就是一个二维的数组，行数和列数，而每次改变某一列时，只要改变当列对应的数组，这样就不用每次遍历了。新增一个二维数组 rowsArray。
 
-``@property (nonatomic, strong) NSMutableArray<NSMutableArray <CDZPickerComponentObject *> *> *rowsArray;``
+`@property (nonatomic, strong) NSMutableArray<NSMutableArray <CDZPickerComponentObject *> *> *rowsArray;`
 
-而这个二维数组会在什么时候改变呢？当然是``- (void)pickerView:(UIPickerView *)pickerView didSelectRow:(NSInteger)row inComponent:(NSInteger)component``中了，改变这一列的行数，其实改变的是下一列的数组，通过这一列的行数对应的object对应的subArray，就是下一列的数组。还要注意，当我们选中第一列的数据时，第二列应该根据第一列的数据变化，也就是，当这一列选中时，我们应该调用下一列并默认选中他的第一行，先调用选择第一行，再调用第一行的回调didSelectRow并重新加载那一列的数据。方法里的代码如下：
+而这个二维数组会在什么时候改变呢？当然是 `- (void)pickerView:(UIPickerView *)pickerView didSelectRow:(NSInteger)row inComponent:(NSInteger)component` 中了，改变这一列的行数，其实改变的是下一列的数组，通过这一列的行数对应的 object 对应的 subArray，就是下一列的数组。还要注意，当我们选中第一列的数据时，第二列应该根据第一列的数据变化，也就是，当这一列选中时，我们应该调用下一列并默认选中他的第一行，先调用选择第一行，再调用第一行的回调 didSelectRow 并重新加载那一列的数据。方法里的代码如下：
 
 ```objective-c
  if (component < (_numberOfComponents - 1)) {
@@ -102,7 +103,7 @@ for (_numberOfComponents = 1;; _numberOfComponents++) {
  }
 ```
 
-剩下就是	``- (UIView *)pickerView:(UIPickerView *)pickerView viewForRow:(NSInteger)row forComponent:(NSInteger)component reusingView:(UIView *)view``了，也就是找到二维数组对应的object。
+剩下就是 `- (UIView *)pickerView:(UIPickerView *)pickerView viewForRow:(NSInteger)row forComponent:(NSInteger)component reusingView:(UIView *)view` 了，也就是找到二维数组对应的 object。
 
 很简单
 
@@ -113,7 +114,7 @@ if (tmp.count > 0) {
 }
 ```
 
-剩下的就是，在block里回调数据了，把每行选中的值，返回一个字符串数组就好了，这样方便行之间的数据分开。
+剩下的就是，在 block 里回调数据了，把每行选中的值，返回一个字符串数组就好了，这样方便行之间的数据分开。
 
 ```objective-c
 for (NSInteger index = 0; index < _numberOfComponents; index++) {
@@ -127,9 +128,7 @@ for (NSInteger index = 0; index < _numberOfComponents; index++) {
 
 ### 多行不联动怎么办
 
-那就更简单了，传入一个二维数组。新建一个属性``@property (nonatomic, strong) NSArray<NSArray <NSString*> *> *stringArrays;``然后其它方法，
-
-``- (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView``的返回值是字符串数组的个数，``- (NSInteger)pickerView:(UIPickerView *)pickerView numberOfRowsInComponent:(NSInteger)component``是数组里第componet个数组的个数。``- (UIView *)pickerView:(UIPickerView *)pickerView viewForRow:(NSInteger)row forComponent:(NSInteger)component reusingView:(UIView *)view``里很简单
+那就更简单了，传入一个二维数组。新建一个属性 `@property (nonatomic, strong) NSArray<NSArray <NSString*> *> *stringArrays;` 然后其它方法，`- (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView` 的返回值是字符串数组的个数，`- (NSInteger)pickerView:(UIPickerView *)pickerView numberOfRowsInComponent:(NSInteger)component` 是数组里第 componet 个数组的个数。`- (UIView *)pickerView:(UIPickerView *)pickerView viewForRow:(NSInteger)row forComponent:(NSInteger)component reusingView:(UIView *)view` 里很简单
 
 ```objective-c
 NSArray<NSString *> *tmp = self.stringArrays[component];
@@ -138,7 +137,7 @@ if (tmp.count > 0) {
 }
 ```
 
-回调的stringArray也很简单
+回调的 stringArray 也很简单
 
 ```objective-c
 for (NSInteger index = 0; index < _numberOfComponents; index++) {
@@ -154,7 +153,7 @@ for (NSInteger index = 0; index < _numberOfComponents; index++) {
 
 ### 如何使用呢？
 
-在项目中导入CDZPicker，文件只有四个。或者Podfile加上pod 'CDZPicker' 然后cocoapods安装。导入import 'CDZPicker.h'
+在项目中导入 CDZPicker，文件只有四个。或者 Podfile 加上 pod 'CDZPicker'  然后 Cocoapods 安装。导入 import 'CDZPicker.h'
 
 - 单列的:
 
@@ -221,7 +220,5 @@ sichuan.subArray = [NSMutableArray arrayWithObjects:chengdu,leshan, nil];
 
 ## 最后
 
-所有源码和[Demo](https://github.com/Nemocdz/CDZPicker)
-如果您觉得有帮助,不妨给个star鼓励一下,欢迎关注&交流
-
-#### 
+所有源码和 [Demo](https://github.com/Nemocdz/CDZPicker)
+如果您觉得有帮助,不妨给个 star 鼓励一下,欢迎关注&交流

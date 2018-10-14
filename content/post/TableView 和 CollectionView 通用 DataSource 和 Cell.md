@@ -1,24 +1,20 @@
 ---
-title: "TableView和CollectionView通用的DataSource和Cell"
+title: "TableView 和 CollectionView 通用的 DataSource 和 Cell"
 date: 2017-03-25T17:11:13+08:00
 draft: false
 ---
 
-刚进公司不到一个月，接到一个需求，把一个项目的界面改一下。看了项目里的视图，耦合性强，没有复用，改起UI来很费劲。新的界面是个列表视图，就寻思怎么写出一个后面接手的人改起UI不那么费劲的tableview，顺便把项目里老的collectionView也进行了类比，偷偷进行了重构。毕竟UI总是改来改去的，而常用的tableview和collecitonview更是应该让其扩展性更好，复用性更强。
+刚进公司不到一个月，接到一个需求，把一个项目的界面改一下。看了项目里的视图，耦合性强，没有复用，改起 UI 来很费劲。新的界面是个列表视图，就寻思怎么写出一个后面接手的人改起 UI 不那么费劲的 Tableview，顺便把项目里老的 CollectionView 也进行了类比，偷偷进行了重构。毕竟 UI 总是改来改去的，而常用的 Tableview 和 Collecitonview 更是应该让其扩展性更好，复用性更强。
 
 <!--more-->
 
-先从tableview讲起，tableview都很熟悉，一般就是由datasource，delegate，cell，cellitem这几部分组成。
+先从 Tableview 讲起，Tableview 都很熟悉，一般就是由 datasource，delegate，cell，cellitem 这几部分组成。
 
-### 打造一个通用性更强的DataSource
+### 打造一个通用性更强的 DataSource
 
-新建一个NSObject的子类，命名为CDZTableDataSource，并遵循<UITableViewDataSource>协议。对于datasource来说，必须实现的方法是``-(NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section``
+新建一个 NSObject 的子类，命名为 CDZTableDataSource，并遵循 <UITableViewDataSource> 协议。对于 datasource 来说，必须实现的方法是 `-(NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section`  和 `-(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath`。
 
-和``-(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath``
-
-先看看第一个方法，返回每个section的row的数目，这个数字怎么来呢，就是section里的数据条数。如果不实现optional方法
-
-``- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView``的话，默认只有一个section。所以我们首先要确定的就是section的数目，所以对应的，我们应该有section的model。新建一个NSObject的子类，命名为CDZSectionObject。那么这个section应该有些什么属性呢？对于一个section对象来说，应该持有一个row对应的model的数组，这样就可以确定每个section的row的数量了。可能还有一些sectionheader是数据等等。
+先看看第一个方法，返回每个 section 的 row 的数目，这个数字怎么来呢，就是 section 里的数据条数。如果不实现 optional 方法 `- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView` 的话，默认只有一个 section。所以我们首先要确定的就是 section 的数目，所以对应的，我们应该有 Section 的 Model。新建一个 NSObject 的子类，命名为 CDZSectionObject。那么这个 Section 应该有些什么属性呢？对于一个 Section 对象来说，应该持有一个 row 对应的 Model 的数组，这样就可以确定每个 section 的 row 的数量了。可能还有一些 sectionheader 是数据等等。
 
 ```objective-c
 @property (nonatomic, copy) NSString *headerTitle;
@@ -26,14 +22,14 @@ draft: false
 @property (nonatomic, strong) NSMutableArray *itemsArray;
 ```
 
-回到datasouce，那么datasouce就可以加上这些属性。
+回到 Datasouce，那么 Datasouce 就可以加上这些属性。
 
 ```objective-c
 @property (nonatomic, strong) NSMutableArray<CDZSectionObject *> *sectionsArray;
 @property (nonatomic, strong) CDZSectionObject *firstSection;	
 ```
 
-那么现在就可以实现第一个方法了，为了方便我们还可以默认有一个firstsection，方便只有一个section的情况使用。
+那么现在就可以实现第一个方法了，为了方便我们还可以默认有一个 firstsection，方便只有一个 section 的情况使用。
 
 ```objective-c
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section{
@@ -57,7 +53,7 @@ draft: false
 }
 ```
 
-轮到第二个方法了，配置cell的时候，我们需要知道cell对应的item而去配置cell，那么更抽象一点的话，也就是说datasource是建立了cellitem和cell之间的联系，也就是Model-View直接的联系。View本身做的工作也就是根据Model配置View的样子。所以这时候我们我们可以定义一个接口。
+轮到第二个方法了，配置 cell 的时候，我们需要知道 cell 对应的 item 而去配置 cell，那么更抽象一点的话，也就是说 Datasource 是建立了cellitem 和 cell 之间的联系，也就是 Model-View 直接的联系。View 本身做的工作也就是根据 Model 配置 View 的样子。所以这时候我们我们可以定义一个接口。
 
 ```objective-c
 @protocol CDZCustomView
@@ -66,7 +62,7 @@ draft: false
 @end
 ```
 
-然后让我们的Cell遵守这个协议，也就是所有通用的Cell，需要在方法内实现item的解析。而其实对于cell也是一种view，这个接口可以让一些复用的view都遵守，比如headerview等等。对于cell我们还可以拓展这个协议。
+然后让我们的 Cel l遵守这个协议，也就是所有通用的 Cell，需要在方法内实现 item 的解析。而其实对于 cell 也是一种 view，这个接口可以让一些复用的 view  都遵守，比如 headerview 等等。对于 cell 我们还可以拓展这个协议。
 
 ```objective-c
 @protocol CDZTableCell <CDZCustomView>
@@ -75,9 +71,9 @@ draft: false
 @end
 ```
 
-这样，cell的高度也可以由cell内部自己决定，适合各种各样的cell，当然也可以让autolayout决定。但是有一些老项目里的cell里面没有autolayout，所以返回高度通用性可能更强些。
+这样，cell 的高度也可以由 cell 内部自己决定，适合各种各样的 cell，当然也可以让 Autolayout 决定。但是有一些老项目里的 cell 里面没有 Autolayout，所以返回高度通用性可能更强些。
 
-回到datasource，我们解决了cell的model问题，下一个是，cell的class怎么决定呢？其实对于datasouce来说，cell的类型，往往是由对应的model决定的，也就是model的类型，决定可以使用的cell的种类。那么我们在datasouce里，只要给出一个接口，让使用者建立这种联系，item class - cell class的联系，并在内部用一个类似哈希表的东西储存起来，我们便可以根据item找到cell的class。简单的话用一个NSMutableDictionary就可以了。
+回到 Datasource，我们解决了 cell 的 Model 问题，下一个是，cell 的 class 怎么决定呢？其实对于 Datasouce 来说，cell 的类型，往往是由对应的 Model 决定的，也就是 Model 的类型，决定可以使用的 cell 的种类。那么我们在 Datasouce 里，只要给出一个接口，让使用者建立这种联系，item class - cell class 的联系，并在内部用一个类似哈希表的东西储存起来，我们便可以根据 item 找到 cell 的 class。简单的话用一个 NSMutableDictionary 就可以了。
 
 ```objective-c
 - (void)setCellClass:(Class)cellClass forItemClass:(Class)itemClass{
@@ -88,9 +84,9 @@ draft: false
 }
 ```
 
-而这样以后要更换view的时候，只要新建一个cell并重新set一下对应的item的就可以了，换model也类似。
+而这样以后要更换 View 的时候，只要新建一个 cell 并重新 set 一下对应的 item 的就可以了，换 Model 也类似。
 
-那么现在就可以根据index找到对应的section和对应的row所对应的item所对应的cellclass了。
+那么现在就可以根据 index 找到对应的 Section 和对应的 row 所对应的 item 所对应的 cellclass 了。
 
 ```objective-c
 - (id)tableView:(UITableView *)tableView itemForRowAtIndexPath:(NSIndexPath *)indexPath{
@@ -113,7 +109,7 @@ draft: false
 
 ```
 
-那么cellforrow方法就出来了
+那么 cellforrow 方法就出来了
 
 ```objective-c
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
@@ -129,13 +125,13 @@ draft: false
 }
 ```
 
-到此DataSource就完成了。
+到此 DataSource 就完成了。
 
 ### 如何使用呢？
 
-让自定义的cell遵守<CDZTableCell>协议，内部实现setItem方法去配置view。一些老的cell也可以简单的遵守协议并把以前配置视图的方法写到setItem方法里就可以了。协议比继承耦合性更低些，即加即用。
+让自定义的 cell 遵守 <CDZTableCell> 协议，内部实现 setItem 方法去配置 View。一些老的 cell 也可以简单的遵守协议并把以前配置视图的方法写到 setItem 方法里就可以了。协议比继承耦合性更低些，即加即用。
 
-让tableview的datasouce指定为一个CDZTabeDataSource，并设置item对应的cell类型就可以。更换cell和item只要重新建立关系即可，达到了datasource的复用和拓展性。对于各种tableview，就不用重复写datasource的代码了。例子如Demo
+让 Tableview 的 Datasouce 指定为一个 CDZTabeDataSource，并设置 item 对应的 cell 类型就可以。更换 cell 和 item 只要重新建立关系即可，达到了 Datasource 的复用和拓展性。对于各种 Tableview，就不用重复写 Datasource 的代码了。例子如 Demo：
 
 ```objective-c
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
@@ -178,12 +174,12 @@ draft: false
 }
 ```
 
-其它基本类似，且collectionview和tableview还可以共用一个sectionobject。
+其它基本类似，且 Collectionview 和 Tableview还可以共用一个 sectionobject。
 
 ## 最后
 
-所有源码和[Demo](https://github.com/Nemocdz/CDZDataSourceDemo)
+所有源码和 [Demo](https://github.com/Nemocdz/CDZDataSourceDemo)
 工作里，我们经常会因为赶需求而做一些复制粘贴。但也别忘了多思考如何复用，如何类比，虽然花掉现在一些时间，却会在日后的重构，修改，别人的修改上带来很多便利。
 
-如果您觉得有帮助,不妨给个star鼓励一下,欢迎关注&交流
+如果您觉得有帮助,不妨给个 star 鼓励一下,欢迎关注&交流
 
