@@ -55,7 +55,7 @@ override class func canInit(with request: URLRequest) -> Bool {
           return false
     }
         
-    if let _ = URLProtocol.property(forKey:customKey, in: request) {
+    if let _ = self.property(forKey:customKey, in: request) {
          return false
     }
         
@@ -68,7 +68,7 @@ private var dataTask:URLSessionDataTask?
 override func startLoading() {
     // 1. 为请求打上标记
     let newRequest = request as! NSMutableURLRequest
-    URLProtocol.setProperty(true, forKey: type(of: self).customKey, in: newRequest)
+    type(of:self).setProperty(true, forKey: type(of: self).customKey, in: newRequest)
         
     // 2. 设置 Proxy 配置
     let proxy_server = "YourProxyServer" // proxy server
@@ -76,8 +76,9 @@ override func startLoading() {
     let hostKey = kCFNetworkProxiesHTTPProxy as String
     let portKey = kCFNetworkProxiesHTTPPort as String
     let proxyDict:[String:Any] = [kCFNetworkProxiesHTTPEnable as String: true, hostKey:proxy_server, portKey: proxy_port]
-    let config = URLSessionConfiguration.ephemeral
+    let config = URLSessionConfiguration.default
     config.connectionProxyDictionary = proxyDict
+    config.protocolClasses = [type(of:self)]
      
    	 // 3. 用配置生成 URLSession
      let defaultSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
@@ -119,6 +120,19 @@ extension HttpProxyProtocol: URLSessionTaskDelegate{
         }
     }
 }
+```
+
+**需要特别注意的是**，在 UIWebView 中使用会出现 JS、CSS、Image 重定向后无法访问的问题。解决方法是在重定向方法中添加如下代码：
+
+```swift
+func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        let newRequest = request as! NSMutableURLRequest
+        type(of: self).removeProperty(forKey: type(of: self).customKey, in: newRequest)
+        client?.urlProtocol(self, wasRedirectedTo: newRequest as URLRequest, redirectResponse: response)
+        dataTask?.cancel()
+        let error = NSError(domain: NSCocoaErrorDomain, code: NSUserCancelledError, userInfo: nil)
+        client?.urlProtocol(self, didFailWithError: error)
+    }
 ```
 
 到此完整的 URLProtocol 定义完了。但是里面有一点不好的地方是，每次发送一个请求时就会新建一个 URLSession，非常低效。苹果也不推荐这种做法，而且某些情况下由于请求未完全发送完还有可能造成内存泄露等问题。因此，我们需要共享一个 Session，并仅在代理的 Host 或者 Port 发生改变时，才重新生成新的实例。笔者模仿 iOS 上网络框架[Alamofire](https://github.com/Alamofire/Alamofire/)的做法，简单写了一个 SessionManager 进行管理。
@@ -272,6 +286,12 @@ extension ProxySessionDelegate: URLSessionDataDelegate{
 }
 
 extension ProxySessionDelegate: URLSessionTaskDelegate{
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        if let delegate = self[task] as? URLSessionTaskDelegate{
+            delegate.urlSession?(session, task: task, willPerformHTTPRedirection: response, newRequest: request, completionHandler: completionHandler)
+        }
+    }
+    
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if let delegate = self[task] as? URLSessionTaskDelegate{
             delegate.urlSession!(session, task: task, didCompleteWithError: error)
@@ -337,7 +357,7 @@ let _ = cls.perform(sel, with: "https")
 
   * iOS 8.0-8.3 需要额外开发量（私有类型&方法的混淆）
 
-  * Post 请求 body 数据被清空
+  * Post 请求 Body 数据被清空 （可以使用苹果 SampleProjcet 中的 CanonicalRequest 类来解决）
 
   * 对 ATS 支持不足
 
