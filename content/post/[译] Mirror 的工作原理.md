@@ -36,77 +36,25 @@ draft: false
 
 举个例子，让我们看下在 `ReflectionMirror.swift` 中的 `_getChildCount` 函数：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
 @_silgen_name("swift_reflectionMirror_count")
 internal func _getChildCount<T>(_: T, type: Any.Type) -> Int
 ```
 
-
-
 `@_silgen_name` 修饰符会通知 Swift 编译器将这个函数映射成 `swift_reflectionMirror_count` 符号，而不是 Swift 通常对应到的 `_getChildCount` 方法名修饰。需要注意的是，最前面的下划线表示这个修饰符是被保留在标准库中的。在 C++ 这边，这个函数是这样的：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 SWIFT_CC(swift) SWIFT_RUNTIME_STDLIB_INTERFACE
 intptr_t swift_reflectionMirror_count(OpaqueValue *value,
                                       const Metadata *type,
                                       const Metadata *T) {
 ```
 
-
-
 `SWIFT_CC(swift)` 会告诉编译器这个函数使用的是 Swift 的调用约定，而不是 C/C++ 的。`SWIFT_RUNTIME_STDLIB_INTERFACE` 标记这是个函数，在 Swift 侧的一部分接口中，而且它还有标记为 `extern "C"` 的作用从而避免 C++ 的方法名修饰，并确保它在 Swift 侧会有预期的符号。同时，C++ 的参数会去特意匹配在 Swift 中声明的函数调用。当 Swift 调用 `_getChildCount` 时，C++ 会用包含的 Swift 值指针的 `value`，包含类型参数的 `type`，包含类型相应的范型 `<T>` 的 `T` 的函数参数来调用此函数。
 
 `Mirror` 的在 Swift 和 C++ 之间的全部接口由以下函数组成：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
 @_silgen_name("swift_reflectionMirror_normalizedType")
 internal func _getNormalizedType<T>(_: T, type: Any.Type) -> Any.Type
 
@@ -135,8 +83,6 @@ internal func _getQuickLookObject<T>(_: T) -> AnyObject?
 internal func _isImpl(_ object: AnyObject, kindOf: AnyObject) -> Bool
 ```
 
-
-
 ## 神奇的动态派发
 
 没有一种单一、通用的方式去获取任意类型中我们想要的信息。元组、结构、类和枚举都需要不同的代码去完成这些繁多的任务，比如说查找子元素的数量。其中还有一些更深、微妙的不同之处，比如对 Swift 和 Objective-C 的类的不同处理。
@@ -145,29 +91,11 @@ internal func _isImpl(_ object: AnyObject, kindOf: AnyObject) -> Bool
 
 映射的函数叫做 `call`，声明是这样的：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 template<typename F>
 auto call(OpaqueValue *passedValue, const Metadata *T, const Metadata *passedType,
           const F &f) -> decltype(f(nullptr))
 ```
-
-
 
 `passedValue` 是实际需要传入的Swift的值的指针。`T` 是该值得静态类型，对应 Swift 中的范型参数 `<T>`。`passedType` 是被显式传递进 Swift 侧并且会实际应用在反射过程中的类型（这个类型和在使用 `Mirror` 作为父类的实例在实际运行时的对象类型不一样）。最后，`f` 参数会传递这个函数查找到的会被调用的实现的对象引用。然后这个函数会返回当这个 `f` 参数调用时的返回值，可以让使用者更方便的获得返回值。
 
@@ -175,23 +103,7 @@ auto call(OpaqueValue *passedValue, const Metadata *T, const Metadata *passedTyp
 
 这是 `ReflectionMirrorImpl`，接口的所有东西都要传入：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 struct ReflectionMirrorImpl {
   const Metadata *type;
   OpaqueValue *value;
@@ -210,27 +122,9 @@ struct ReflectionMirrorImpl {
 };
 ```
 
-
-
 作用在 Swift 和 C++ 组件之间的接口函数就会用 `call` 去调用相应的方法。比如，`swift_reflectionMirror_count` 是这样的：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 SWIFT_CC(swift) SWIFT_RUNTIME_STDLIB_INTERFACE
 intptr_t swift_reflectionMirror_count(OpaqueValue *value,
                                       const Metadata *type,
@@ -241,138 +135,48 @@ intptr_t swift_reflectionMirror_count(OpaqueValue *value,
 }
 ```
 
-
-
 ## 元组的反射
 
 先看看元组的反射，应该是最简单的一种了，但还是做了不少工作。它一开始会返回 `'t'` 的显示样式来表明这是一个元组：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 struct TupleImpl : ReflectionMirrorImpl {
   char displayStyle() {
     return 't';
   }
 ```
 
-
-
 虽然用硬编码的常量看起来不是很常见，不过这样做可以完全在同一个地方给 C++ 和 Swift 这个值的引用，并且他们不需要使用桥接层进行交互，这还算是一个合理的选择。
 
 接下来是 `count` 方法。此时我们知道 `type` 实际上是一个 `TupleTypeMetadata` 类型的指针而不仅仅是一个 `Metadata` 类型的指针。`TupleTypeMetadata` 有一个记录元组的元素数量的 `NumElements` 字段，然后这个方法就完成了：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 intptr_t count() {
     auto *Tuple = static_cast<const TupleTypeMetadata *>(type);
     return Tuple->NumElements;
   }
 ```
 
-
-
 `subscript` 方法会做更多一点的工作。它也从一样的的 `static_cast` 函数开始：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 AnyReturn subscript(intptr_t i, const char **outName,
                       void (**outFreeFunc)(const char *)) {
     auto *Tuple = static_cast<const TupleTypeMetadata *>(type);
 ```
 
-
-
 接下来，会有一个边界检查避免调用者请求了这个元组不存在的索引：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 if (i < 0 || (size_t)i > Tuple->NumElements)
       swift::crash("Swift mirror subscript bounds check failure");
 ```
-
-
 
 下标有两个作用：可以检索元素和对应的名字。对于一个结构体或者类来说，这个名字就是所储存的属性名。而对于元组来说，这个名字要么是该元素的元组标签，要么在没有标签的情况下就是一个类似 `.0` 的数值指示器。
 
 标签以一个用空格做间隔的列表存储，放在元数据的 `Labels` 字段中。这段代码查找列表中的第 i 个字符串：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     // Determine whether there is a label.
     bool hasLabel = false;
     if (const char *labels = Tuple->Labels) {
@@ -390,27 +194,9 @@ if (i < 0 || (size_t)i > Tuple->NumElements)
     }
 ```
 
-
-
 如果在没有标签的情况下，创建一个合适的数值指示器作为名字：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     if (!hasLabel) {
       // The name is the stringized element number '.0'.
       char *str;
@@ -419,100 +205,28 @@ if (i < 0 || (size_t)i > Tuple->NumElements)
     }
 ```
 
-
-
 因为要将 Swift 和 C++ 交叉使用，所以不能享受一些方便的特性比如自动内存管理。Swift 有 ARC，C++ 有 RALL， 但是这两种技术没办法兼容。`outFreeFunc` 允许 C++ 的代码提供一个函数给调用者用来释放返回的名字。标签需要使用 `free` 进行释放，所以设置给 `*outFreeFunc` 相应的值如下：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 *outFreeFunc = [](const char *str) { free(const_cast<char *>(str)); };
 ```
 
-
-
 值得注意的是名字，但令人惊讶的是，这个值检索起来很简单。`Tuple` 元数据包含了一个可以用索引去获取元素的相关信息的返回的函数：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 auto &elt = Tuple->getElement(i);
 ```
 
-
-
 `elt` 包含了一个偏移值，可以应用在元组值上，去获得元素的值指针：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     auto *bytes = reinterpret_cast<const char *>(value);
     auto *eltData = reinterpret_cast<const OpaqueValue *>(bytes + elt.Offset);
 ```
 
-
-
 `elt` 还包含了元素的类型。可以通过类型和值的指针，去构造一个包括这个值新的 `Any` 对象。这个类型有可以分配内存并初始化包含给定类型的值的储存字段的函数指针。用这些函数拷贝值为 `Any` 类型的对象，然后返回 `Any` 给调用者。代码是这样的：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     Any result;
 
     result.Type = elt.Type;
@@ -525,8 +239,6 @@ auto &elt = Tuple->getElement(i);
 };
 ```
 
-
-
 这就是元组的做法。
 
 ## swift_getFieldAt
@@ -535,155 +247,49 @@ auto &elt = Tuple->getElement(i);
 
 这个函数原型是这样的：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 void swift::_swift_getFieldAt(
     const Metadata *base, unsigned index,
     std::function<void(llvm::StringRef name, FieldType fieldInfo)>
         callback) {
 ```
 
-
-
 它会用类型去检查，用字段的索引去查找，还有一个会被在信息找到时回调。
 
 首先就是获取类型的类型上下文描述，包含着更进一步将会被使用的类型的信息：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   auto *baseDesc = base->getTypeContextDescriptor();
   if (!baseDesc)
     return;
 ```
 
-
-
 这个工作会分为两个部分。第一步查找类型的字段描述符。字段描述符包括所有有关这个类型的字段信息。一旦字段描述符可用，这个函数可以从描述符中查找所需要的信息。
 
 从描述符中查找信息被封装成一个叫 `getFieldAt` 的帮助方法， 可以让各种各样地方的其它代码查找到合适的字段描述符。让我们看下这个查询过程。它从获取一个用来将符号还原器开始，将符号修饰过的类名还原为实际的类型引用：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   auto dem = getDemanglerForRuntimeTypeResolution();
 ```
 
-
-
 会用缓存来加快多次的查找：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   auto &cache = FieldCache.get();
 ```
 
-
-
 如果缓存中已经有字段描述符，调用 `getFieldAt` 来获得：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   if (auto Value = cache.FieldCache.find(base)) {
     getFieldAt(*Value->getDescription());
     return;
   }
 ```
 
-
-
 为了让查找的代码更简单，有一个可以检查 `FieldDescriptor` 是否是被查找的那一个的帮助方法。如果描述符匹配，那么描述符放入缓存中，调用 `getFieldAt` ，然后返回成功给调用者。匹配的过程是复杂的，不过本质上归纳起来就是去匹配符号修饰的名字：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   auto isRequestedDescriptor = [&](const FieldDescriptor &descriptor) {
     assert(descriptor.hasMangledTypeName());
     auto mangledName = descriptor.getMangledTypeName(0);
@@ -698,27 +304,9 @@ void swift::_swift_getFieldAt(
   };
 ```
 
-
-
 字段描述符可用在运行时注册或在编译时放进二进制。这两个循环查找在匹配中所有已知的的字段描述符：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   for (auto &section : cache.DynamicSections.snapshot()) {
     for (const auto *descriptor : section) {
       if (isRequestedDescriptor(*descriptor))
@@ -734,27 +322,9 @@ void swift::_swift_getFieldAt(
   }
 ```
 
-
-
 当发现没有匹配时，记录一个警告信息并且在回调返回一个空元组（仅仅为了给一个回调）：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   auto typeName = swift_getTypeName(base, /*qualified*/ true);
   warning(0, "SWIFT RUNTIME BUG: unable to find field metadata for type '%*s'\n",
              (int)typeName.length, typeName.data);
@@ -766,103 +336,31 @@ void swift::_swift_getFieldAt(
 }
 ```
 
-
-
 值得注意的是字段描述符的查找过程。`getFieldAt` 帮助方法将字段描述符转化为名字和回调中返回的字段类型。开始它会从字段描述符中请求字段的引用：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   auto getFieldAt = [&](const FieldDescriptor &descriptor) {
     auto &field = descriptor.getFields()[index];
 ```
 
-
-
 名字可以直接获得在这个引用中访问到：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     auto name = field.getFieldName(0);
 ```
 
-
-
 如果这个字段实际上是一个枚举，那么就可能没有类型。先做这种检查，并执行回调：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     if (!field.hasMangledTypeName()) {
       callback(name, FieldType().withIndirect(field.isIndirectCase()));
       return;
     }
 ```
 
-
-
 字段的引用将字段类型储存为一个符号修饰的名字。因为回调预期的是元数据的指针，所以符号修饰的名字必须被转化为一个真实的类型。`_getTypeByMangledName` 函数处理了大部分工作，不过需要调用者解决这个类型用的所有范型参数。这个工作需要将这个类型的所有范型的上下文抽离出来：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     std::vector<const ContextDescriptor *> descriptorPath;
     {
       const auto *parent = reinterpret_cast<
@@ -876,27 +374,9 @@ void swift::_swift_getFieldAt(
     }
 ```
 
-
-
 现在获得了符号修饰的名字和类型，将它们传入一个 Lambda 表达式来解决范型参数：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     auto typeName = field.getMangledTypeName(0);
 
     auto typeInfo = _getTypeByMangledName(
@@ -904,52 +384,16 @@ void swift::_swift_getFieldAt(
         [&](unsigned depth, unsigned index) -> const Metadata * {
 ```
 
-
-
 如果请求的深度比描述符的路径大小还大，那么就会失败：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
           if (depth >= descriptorPath.size())
             return nullptr;
 ```
 
-
-
 除此之外，还有从字段的类型中获取范型参数。这需要将索引和深度转化为单独的扁平化的索引，通过遍历描述符的路径，在每个阶段添加范型参数的数量直到达到深度为止：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
           unsigned currentDepth = 0;
           unsigned flatIndex = index;
           const ContextDescriptor *currentContext = descriptorPath.back();
@@ -964,77 +408,23 @@ void swift::_swift_getFieldAt(
           }
 ```
 
-
-
 如果索引比范型参数可达到的深度大，那么失败：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
           if (index >= currentContext->getNumGenericParams())
             return nullptr;
 ```
 
-
-
 除此之外，从基本类型中获得合适的范型参数：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
           return base->getGenericArgs()[flatIndex];
         });
 ```
 
-
-
 像之前那样，如果不能找到类型，就用空元组：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     if (typeInfo == nullptr) {
       typeInfo = TypeInfo(&METADATA_SYM(EMPTY_TUPLE_MANGLING), {});
       warning(0, "SWIFT RUNTIME BUG: unable to demangle type of field '%*s'. "
@@ -1044,27 +434,9 @@ void swift::_swift_getFieldAt(
     }
 ```
 
-
-
 然后执行回调，无论找到了什么：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     callback(name, FieldType()
                        .withType(typeInfo)
                        .withIndirect(field.isIndirectCase())
@@ -1072,8 +444,6 @@ void swift::_swift_getFieldAt(
 
   };
 ```
-
-
 
 这就是 `swift_getFieldAt`。我们带着这个帮助方法看看其他反射的实现。
 
@@ -1083,23 +453,7 @@ void swift::_swift_getFieldAt(
 
 首先是一个帮助方法去检查结构体是否完全支持反射。结构体元数据里储存这样一个可被访问的标志位。跟上面元组的代码类似，可以知道 `type` 实际上是一个 `StructMetadata` 指针，所以我们可以自由的传入：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 struct StructImpl : ReflectionMirrorImpl {
   bool isReflectable() {
     const auto *Struct = static_cast<const StructMetadata *>(type);
@@ -1108,53 +462,17 @@ struct StructImpl : ReflectionMirrorImpl {
   }
 ```
 
-
-
 结构体的显示样式是 s :
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   char displayStyle() {
     return 's';
   }
 ```
 
-
-
 子元素的数量是元数据给出的字段的数量，也可能是 0（如果这个类型实际上不能支持反射的话）：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   intptr_t count() {
     if (!isReflectable()) {
       return 0;
@@ -1165,27 +483,9 @@ struct StructImpl : ReflectionMirrorImpl {
   }
 ```
 
-
-
 像之前那样，`subscript` 方法是比较复杂的部分。它开始也是类似的，做边界检查和查找偏移值：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   AnyReturn subscript(intptr_t i, const char **outName,
                       void (**outFreeFunc)(const char *)) {
     auto *Struct = static_cast<const StructMetadata *>(type);
@@ -1197,53 +497,17 @@ struct StructImpl : ReflectionMirrorImpl {
     auto fieldOffset = Struct->getFieldOffsets()[i];
 ```
 
-
-
 从结构体字段中获取类型信息会更复杂一点。这项工作通过 `_swift_getFieldAt` 帮助方法进行：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
     Any result;
 
     _swift_getFieldAt(type, i, [&](llvm::StringRef name, FieldType fieldInfo) {
 ```
 
-
-
 一但它有字段信息，一切就会进行得和元组对应部分的代码类似。填写名字和计算字段储存的指针：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
       *outName = name.data();
       *outFreeFunc = nullptr;
 
@@ -1251,27 +515,9 @@ struct StructImpl : ReflectionMirrorImpl {
       auto *fieldData = reinterpret_cast<OpaqueValue *>(bytes + fieldOffset);
 ```
 
-
-
 这里有一个额外的步骤去拷贝字段的值到 `Any` 类型的返回值来处理弱引用。`loadSpecialReferenceStorage` 方法处理这种情况。如果值没有被载入的话那么那个值用普通的储存，并且以普通的方式拷贝到返回值：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
       bool didLoad = loadSpecialReferenceStorage(fieldData, fieldInfo, &result);
       if (!didLoad) {
         result.Type = fieldInfo.getType();
@@ -1286,31 +532,13 @@ struct StructImpl : ReflectionMirrorImpl {
 };
 ```
 
-
-
 这些就是结构体值得注意的了。
 
 ## 类的反射
 
 类和结构体很类似，在 `ClassImpl` 里的代码几乎是相同的。在操作 Objective-C 上有两点值得注意的不同之处。一个是 `quickLookObject` 的实现，会调起 Objective-C 的  `debugQuickLookObject`  方法的：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 #if SWIFT_OBJC_INTEROP
 id quickLookObject() {
   id object = [*reinterpret_cast<const id *>(value) retain];
@@ -1326,27 +554,9 @@ id quickLookObject() {
 #endif
 ```
 
-
-
 另一个是如果该类的父类是 Objective-C 的类，字段的偏移值需要在 Objective-C 运行时获得：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   uintptr_t fieldOffset;
   if (usesNativeSwiftReferenceCounting(Clas)) {
     fieldOffset = Clas->getFieldOffsets()[i];
@@ -1361,29 +571,11 @@ id quickLookObject() {
   }
 ```
 
-
-
 ## 枚举的反射
 
 枚举有一些不同之处。`Mirror` 会考虑一个枚举实例最多只包含一个元素，枚举 case 名字作为标签，它的关联值作为值。没有关联值的 case 没有包含的元素。 举个例子：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
 enum Foo {
   case bar
   case baz(Int)
@@ -1391,79 +583,25 @@ enum Foo {
 }
 ```
 
-
-
 当 `Foo` 类型的值使用 mirror 时，mirror 会显示 `Foo.bar` 没有子元素，`Foo.baz` 有一个 `Int` 类型的元素，`Foo.quux` 有一个 `(String, String)` 类型的元素。相同的子标签和类型的类和结构体的值有着相同字段，但同一个类型的不同的枚举 case 不是这样的。关联的值也可能是间接的，所以需要一些特殊处理。
 
 `enum` 的反射需要四部分核心的信息：case 的名字，tag（表示该值储存的枚举 case 的数字），payload 的类型，是否是间接的 payload。`getInfo` 方法获取这些值：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 const char *getInfo(unsigned *tagPtr = nullptr,
                     const Metadata **payloadTypePtr = nullptr,
                     bool *indirectPtr = nullptr) {
 ```
 
-
-
 tag 从请求元数据直接检索而来：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   unsigned tag = type->vw_getEnumTag(value);
 ```
 
-
-
 其它信息用 `_swift_getFieldAt` 检索而来。将 tag 作为字段索引来调用，就会提供合适的信息：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   const Metadata *payloadType = nullptr;
   bool indirect = false;
 
@@ -1475,27 +613,9 @@ tag 从请求元数据直接检索而来：
   });
 ```
 
-
-
 所有的值会返回给调用者：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   if (tagPtr)
     *tagPtr = tag;
   if (payloadTypePtr)
@@ -1507,29 +627,11 @@ tag 从请求元数据直接检索而来：
 }
 ```
 
-
-
 （你可能会好奇：为什么只有 case 的名字是直接返回的，而其它的三个信息用指针返回？为什么不返回 tag 或者 payload 的类型？答案是：我真的不知道，可能在那个时机看起来是个好主意）
 
 `count` 方法可以用 `getInfo` 方法去检索 payload 的类型，并返回 0 或 1 表示 payload 类型是否为 null：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 intptr_t count() {
   if (!isReflectable()) {
     return 0;
@@ -1541,27 +643,9 @@ intptr_t count() {
 }
 ```
 
+`subscript `方法开始会获取所有有关这个值的信息：
 
-
-`subscript`方法开始会获取所有有关这个值的信息：
-
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
 AnyReturn subscript(intptr_t i, const char **outName,
                     void (**outFreeFunc)(const char *)) {
   unsigned tag;
@@ -1571,104 +655,32 @@ AnyReturn subscript(intptr_t i, const char **outName,
   auto *caseName = getInfo(&tag, &payloadType, &indirect);
 ```
 
-
-
 实际的复制值需要更多的工作。为了处理间接的值，整个过程在一个额外的 box 中进行：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   const Metadata *boxType = (indirect ? &METADATA_SYM(Bo).base : payloadType);
   BoxPair pair = swift_allocBox(boxType);
 ```
 
-
-
 间接的情况下，真实值要在 box 中取出：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   if (indirect) {
     const HeapObject *owner = *reinterpret_cast<HeapObject * const *>(value);
     value = swift_projectBox(const_cast<HeapObject *>(owner));
   }
 ```
 
-
-
 现在一切都准备好了。给 case 名字设置子标签：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   *outName = caseName;
   *outFreeFunc = nullptr;
 ```
 
-
-
 似曾相识的方式被用在将 payload 返回为 `Any` 类型的对象：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```c++
   Any result;
 
   result.Type = payloadType;
@@ -1681,8 +693,6 @@ AnyReturn subscript(intptr_t i, const char **outName,
 }
 ```
 
-
-
 ## 其余种类
 
 文件中还有三种其他的实现，每种几乎都没做什么事情。`ObjCClassImpl` 处理 Objective-C 的类。它甚至不去尝试返回任何子元素，因为 Objective-C 在 ivars 的内容上允许太多种补救方案了。Objective-C 的类允许保持野指针一直存在，并需要单独的逻辑让实现不要去碰那个值。因为这样的值尝试作为 `Mirror` 子元素返回，会违反 Swift 的安全性保证。因为没有办法可靠地去告知应该如何处理如果值出了问题，所以代码避开处理整个这种情况。
@@ -1693,74 +703,22 @@ AnyReturn subscript(intptr_t i, const char **outName,
 
 在 Swift 侧，`Mirror` 调用在 C++ 侧实现的接口函数，去检索需要的信息，然后以更友好的方式去展现。这些会在 `Mirror` 的初始化器中完成：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
 internal init(internalReflecting subject: Any,
             subjectType: Any.Type? = nil,
             customAncestor: Mirror? = nil)
 {
 ```
 
-
-
 `subjectType` 是将要被反射 `subject` 的值的类型。这通常是值的运行时类型，但如果调用者用 `superclassMirror` 去找到上面的类的层级，它可以是父类。如果调用者不传 入`subjectType`，代码会问 C++ 侧的代码要 `subject` 的类型：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
   let subjectType = subjectType ?? _getNormalizedType(subject, type: type(of: subject))
 ```
 
-
-
 然后它就会获取子元素的数量，创建一个稍后获取每个子元素个体的集合来构建构建 `children` 对象：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
   let childCount = _getChildCount(subject, type: subjectType)
   let children = (0 ..< childCount).lazy.map({
     getChild(of: subject, type: subjectType, index: $0)
@@ -1768,29 +726,11 @@ internal init(internalReflecting subject: Any,
   self.children = Children(children)
 ```
 
-
-
 `getChild` 函数是 C++ 的 `_getChild` 函数的简单封装，将标签名字中包含的 C 字符串转换成 Swift 字符串。
 
 `Mirror` 有一个 `superclassMirror` 属性，会返回检查过类的层级结构里上一层的类的属性的 `Mirror` 对象。在内部，它有一个 `_makeSuperclassMirror` 属性保存着一个按需求构建父类的 `Mirror` 的闭包。闭包一开始会获取 `subjectType` 的父类。非类的类型和没有父类的类没有父类的 Mirror，所以他们会获取到 `nil`:
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
   self._makeSuperclassMirror = {
     guard let subjectClass = subjectType as? AnyClass,
           let superclass = _getSuperclass(subjectClass) else {
@@ -1798,27 +738,9 @@ internal init(internalReflecting subject: Any,
     }
 ```
 
-
-
 调用者可以用一个可作为父类 Mirror 直接返回的 `Mirror` 实例来指定自定义的祖先的表现：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
     if let customAncestor = customAncestor {
       if superclass == customAncestor.subjectType {
         return customAncestor
@@ -1829,54 +751,18 @@ internal init(internalReflecting subject: Any,
     }
 ```
 
-
-
 除此之外，给相同值返回一个将 `superclass` 作为 `subjectType` 的新 `Mirror`：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
     return Mirror(internalReflecting: subject,
                   subjectType: superclass,
                   customAncestor: customAncestor)
   }
 ```
 
-
-
 最后，它获取并解析显示的样式，并设置 `Mirror` 的剩下的属性：
 
-
-
-```
-
-```
-
-
-
-
-
-
-
-
-
-
-
-```
+```swift
     let rawDisplayStyle = _getDisplayStyle(subject)
     switch UnicodeScalar(Int(rawDisplayStyle)) {
     case "c": self.displayStyle = .class
@@ -1891,8 +777,6 @@ internal init(internalReflecting subject: Any,
     self._defaultDescendantRepresentation = .generated
   }
 ```
-
-
 
 ## 结论
 
