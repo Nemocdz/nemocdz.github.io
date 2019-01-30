@@ -24,7 +24,9 @@ draft: false
 
 TypeScript 有一个很重要的东西，就是 d.ts 文件。d.ts 文件其实相当于 C 系语言里面的 .h 头文件，声明了对外暴露的方法和属性。而小程序官方对 TypeScript 的支持，意味着官方会维护小程序本身 API 的 d.ts 文件，也就是 typing 库，这样当 API 发生变动时，就可以即时变更。
 
-使用也很简单，更新微信开发者工具到最新版，在创建新项目时选择 TypeScript 模板。![image-20190130194414297](/Users/nemocdz/Library/Application Support/typora-user-images/image-20190130194414297.png)
+使用也很简单，更新微信开发者工具到最新版，在创建新项目时选择 TypeScript 模板。
+
+![屏幕快照 2019-01-30 下午8.51.40](https://ws2.sinaimg.cn/large/006tNc79gy1fzowjzfqyyj30u0109twj.jpg)
 
 创建后，我们可以看到项目里带上了 typings 库，以及 TypeScript 的配置文件 tsconifg。之后，保存时就不会自动编译了，要点击小程序工具栏的编译按钮才可以。
 
