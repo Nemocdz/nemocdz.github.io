@@ -1,6 +1,12 @@
-# 给 Cocoa 的系统 Protocol 提供默认实现
+---
+title: "给 Cocoa 的系统 Protocol 提供默认实现"
+date: 2019-02-06T21:58:13+08:00
+draft: false
+---
 
 使用 Swift 时，如果是自定义的 Protocol，可以通过 Extension 来提供部分方法的默认实现，但系统原有的 Protocol 却不行，大概是因为系统的 Protocol 是 Objective-C 实现的缘故。
+
+<!--more-->
 
 但为 Protocol 提供默认实现在某些时候是很实用的。比如 iOS 开发中，Cocoa 框架里常用的 TableView 使用时一般需要实现 UITableViewDataSouce 和 UITableViewDelegate。而 UITableViewDelegate 和 UITableViewDataSource 里面的一部分方法，又是可以抽离的，但剩下的一部分方法，使用得很少，且一般用起来都是有自定义的需要。那么有没有一种方法可以为一部分方法提供默认通用的实现，而又不影响其余的方法呢？
 
