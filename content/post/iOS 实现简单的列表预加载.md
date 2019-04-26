@@ -155,17 +155,17 @@ class ListPrefetcher:NSObject{
     var strategy: ListPrefetcherStrategy
     
     public func start() {
-        contentSizeObserver = observe(\.scrollView.contentSize) { (_, _) in
-            guard let delegate = self.delegate else { return }
-            self.strategy.totalRowsCount = delegate.totalRowsCount
+        contentSizeObserver = observe(\.scrollView.contentSize) { object, _ in
+            guard let delegate = object.delegate else { return }
+            object.strategy.totalRowsCount = delegate.totalRowsCount
         }
         
-        contentOffsetObserver = observe(\.scrollView.contentOffset){ (_, _) in
-            let offsetY = self.scrollView.contentOffset.y + self.scrollView.frame.height
-            let totalHeight = self.scrollView.contentSize.height
+        contentOffsetObserver = observe(\.scrollView.contentOffset){ object, _ in
+            let offsetY = object.scrollView.contentOffset.y + object.scrollView.frame.height
+            let totalHeight = object.scrollView.contentSize.height
             guard offsetY < totalHeight  else { return }
-            if self.strategy.shouldFetch(totalHeight, offsetY) {
-                self.delegate?.startFetch()
+            if object.strategy.shouldFetch(totalHeight, offsetY) {
+                object.delegate?.startFetch()
             }
         }
     }
@@ -178,13 +178,15 @@ class ListPrefetcher:NSObject{
     public init(strategy:ListPrefetcherStrategy, scrollView:UIScrollView) {
         self.strategy = strategy
         self.scrollView = scrollView
+      	super.init()
     }
 }
 
 ```
 
-这样外界使用起来只需要提供策略和 scrollView，实现 delegate 的方法，然后在需要的时候 start 和 stop，就可以自动完成预加载的工作了。
+这样外界使用起来只需要提供策略和 scrollView，实现 delegate 的方法，然后在需要的时候(比如 `viewDidAppear` & `viewDidDisAppear`) start 和 stop，就可以自动完成预加载的工作了。
 
 ### 最后
 
 完整的 [Demo](https://github.com/Nemocdz/ListPrefetcher)，也可以自定义不同的策略实现。
+
