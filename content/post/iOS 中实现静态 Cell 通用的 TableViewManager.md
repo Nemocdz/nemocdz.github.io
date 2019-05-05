@@ -8,7 +8,7 @@ draft: false
 
 <!--more-->
 
-![](https://ws4.sinaimg.cn/large/006tKfTcly1fi1a1xvl8qj30p00r7ach.jpg)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fi1a1xvl8qj30p00r7ach.jpg)
 
 ### 关于 TableViewDatasource 的思考
 

@@ -60,11 +60,11 @@ draft: false
 
 这个方案应该是最简单的了，毕竟是苹果 Foundation 框架里封装的高级对象。但是其缺点是性能相比对应强引用容器在性能上有所欠缺，根据 Objc.io [文章](https://objccn.io/issue-7-1/)中的测试结果，**NSHashTable的addObject 和 NSPointerArray的addPointer** 性能差距尤其严重，使用时需要注意。
 
-![屏幕快照 2017-07-23 上午3.04.13](https://ws1.sinaimg.cn/large/006tKfTcly1fht96ofpjqj30ig0cqwfz.jpg)
+![屏幕快照 2017-07-23 上午3.04.13](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fht96ofpjqj30ig0cqwfz.jpg)
 
-![屏幕快照 2017-07-23 上午3.04.21](https://ws1.sinaimg.cn/large/006tKfTcly1fht96ud6zxj30h1084mxy.jpg)
+![屏幕快照 2017-07-23 上午3.04.21](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fht96ud6zxj30h1084mxy.jpg)
 
-![屏幕快照 2017-07-23 上午3.04.29](https://ws4.sinaimg.cn/large/006tKfTcly1fht970xifdj30er06bgm6.jpg)
+![屏幕快照 2017-07-23 上午3.04.29](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fht970xifdj30er06bgm6.jpg)
 
 
 

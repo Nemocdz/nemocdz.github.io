@@ -328,7 +328,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 关于新通知框架的 Extension，有以下两个
 
-![屏幕快照 2017-07-26 下午3.16.09](https://ws4.sinaimg.cn/large/006tKfTcly1fhxb6j1b04j308403c0sr.jpg)
+![屏幕快照 2017-07-26 下午3.16.09](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fhxb6j1b04j308403c0sr.jpg)
 
 
 
@@ -388,7 +388,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 同时这个 Extension 也有自己的 Storyboard 和 Info.plist。
 
-![](https://ws4.sinaimg.cn/large/006tKfTcly1fi19jl5hduj30gz05pdgk.jpg)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fi19jl5hduj30gz05pdgk.jpg)
 
 DefaultContenHidden 代表是否在 Rich 状态下还显示原来的 body 文字
 

@@ -8,7 +8,7 @@ draft: false
 
 <!--more-->
 
-![IMG_1130](http://ww4.sinaimg.cn/large/006tNbRwly1ffk93o9dj4j30ku112afv.jpg)
+![IMG_1130](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNbRwly1ffk93o9dj4j30ku112afv.jpg)
 
 #### 1.扫描区域的扫描线动画
 

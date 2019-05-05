@@ -8,7 +8,7 @@ draft: false
 
 <!--more-->
 
-![IMG_0811](http://ww1.sinaimg.cn/large/006tNc79ly1feuhsfjbrsj30ku112q66.jpg)
+![IMG_0811](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1feuhsfjbrsj30ku112q66.jpg)
 
 ### 相机扫描二维码部分
 
@@ -266,7 +266,7 @@ self.navigationItem.title = self.navigationTitle;
 
 当然在 iOS 10 上，相机和相册权限还需要在 infoPlist 里添加对应的 key 值。
 
-![屏幕快照 2017-04-21 下午6.00.42](http://ww4.sinaimg.cn/large/006tNc79ly1feuhsf3m30j30ri028t9e.jpg)
+![屏幕快照 2017-04-21 下午6.00.42](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1feuhsf3m30j30ri028t9e.jpg)
 
 然后加上 AlertViewController 的弹窗。
 

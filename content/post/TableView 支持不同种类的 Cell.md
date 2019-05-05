@@ -9,7 +9,7 @@ draft: false
 <!--more-->
 效果图如下。
 
-![](https://ws2.sinaimg.cn/large/006tKfTcly1fi1aan9mt6j30l812i0ud.jpg)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fi1aan9mt6j30l812i0ud.jpg)
 
 ### 准备工作
 

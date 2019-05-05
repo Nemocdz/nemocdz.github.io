@@ -60,7 +60,7 @@ Class objc_allocateClassPair(Class superclass, const char *name,
 
 通过这个方法生成后，就成了大家熟悉的那张图。
 
-![v2-ce4b3fa6d104a632f4f34dec0d50f71f_r](https://ws2.sinaimg.cn/large/006tNc79gy1fjjcy2lrq9j30zg112jvt.jpg)
+![v2-ce4b3fa6d104a632f4f34dec0d50f71f_r](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gy1fjjcy2lrq9j30zg112jvt.jpg)
 
 从这张图上，我们可以看到通过这么一层继承关系，Objective-C 的对象原型继承链就完整了。
 
@@ -132,7 +132,7 @@ PyTypeObject PyType_Type = {
 
 可以发现 type 关键字是 PyType_Type 的一个引用，而 PyType_Type 是返回一个 PyTypeObject，生成类的对象。而 PyVarObject_HEAD_INIT 递归引用了自己（PyType_Type）作为它的 type，所以可以得知 `type(class) == type` 。也就是说，Python 中类的 isa 指针指向 type，也就说 type 其实就是 MetaClass，而同时 `type(type) ==  type`，也就是 type 的 isa 指针指向 type 自身。那么 Python 的对象链就如下图。
 
-![86fbc69def5f2afddd652a5d83e69456_b](https://ws4.sinaimg.cn/large/006tNc79gy1fjjgbu36h1j30go0amjrz.jpg)
+![86fbc69def5f2afddd652a5d83e69456_b](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gy1fjjgbu36h1j30go0amjrz.jpg)
 
 而 Objective-C 不太一样的是，并不是每一个类都有一个 MetaClass，而是所有的类默认都是同一个 MetaClass。当然，Python 里可以自定义新的 MetaClass。
 
@@ -158,7 +158,7 @@ Smalltalk 中的 MetaClass 的设计是 Smalltalk-80 加入的。而之前的 Sm
 
 那么 Smalltalk 的继承关系，其实和 Objective-C的 很像了（后面有 Class 的是前者的 MetaClass）。
 
-![屏幕快照 2017-09-15 上12.40.10](https://ws4.sinaimg.cn/large/006tNc79gy1fjjkgtdoczj31k00v4nav.jpg)
+![屏幕快照 2017-09-15 上12.40.10](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gy1fjjkgtdoczj31k00v4nav.jpg)
 
 **这时候产生了一个重要的问题，假如去掉 MetaClass，把类方法放到也类里面是否可行？**
 

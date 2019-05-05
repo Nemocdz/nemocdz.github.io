@@ -9,13 +9,13 @@ draft: false
 <!--more-->
 样子如下：
 
-![](https://ww4.sinaimg.cn/large/006tNc79ly1fe330ca1zjg30ca0m8wil.gif)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1fe330ca1zjg30ca0m8wil.gif)
 
 ### 类比而来的实现思路
 
 首先对于数据联动，也就是，前面一列的所选择数据决定后面一列拥有的所有数据。这个模型马上让我联想到了生活中一个例子-文件管理器。列之间数据之间的关系，其实就像一颗文件目录结构树。后面列的数据是前面数据的叶子节点。
 
-![](https://ws4.sinaimg.cn/large/006tKfTcgy1fi1a6r35ztj30m60e6wgr.jpg)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcgy1fi1a6r35ztj30m60e6wgr.jpg)
 
 而对于文件的目录结构的获取，由于之前在公司开发过日志模块的相关组件，还残存着记忆。主要思路就是遍历+递归。那么构建数据结构时，就很清晰了。新建一个 NSObject 的子类 CDZPickerComponetObject，那么这个 Model 需要有些啥呢，就如文件夹一般，需要名字，用于显示在 Picker 上。还需要一个可以存放自身的数组，存放自己“文件夹”里的“文件夹”。
 

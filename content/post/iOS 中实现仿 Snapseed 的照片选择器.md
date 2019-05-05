@@ -9,7 +9,7 @@ ImagePickerController（图片选择器）是 iOS 开发中一个很常用的 UI
 <!--more-->
 
 集成后一行代码即可实现下图效果。
-![](http://ww2.sinaimg.cn/large/006y8mN6gw1fae4wlsm89g30ku1121gx.gif)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006y8mN6gw1fae4wlsm89g30ku1121gx.gif)
 实现原理从界面说起。
 界面可以分解为一个背景图层用于点击关闭（空白处点击消失），一个横向可滚动的 Collectionview 用于显示图库里的图片，一个 Tableview 用于存放功能按钮。
 
@@ -190,7 +190,7 @@ typedef NS_ENUM(NSInteger, CDZImagePickerActionType) {
 }
 ```
 iOS 10 还要检查一下相机和图库的权限，记得在 info.plist 中添加两行，不然会崩溃
-![](http://ww3.sinaimg.cn/large/006y8mN6gw1fadyvsos06j30r4024754.jpg)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006y8mN6gw1fadyvsos06j30r4024754.jpg)
 ---
 最后在是 Tableview 初始化与绘制，在 datasource 初始化自己需要的按钮 item 数组（acctionArray）
 
@@ -436,7 +436,7 @@ imagePickerController.actionArray = [NSMutableArray arrayWithObjects:
                       nil];
 ```
 效果就和 Snapseed 很像啦！
-![](http://ww4.sinaimg.cn/large/006y8mN6gw1fae4wt2mk0g30ku1124oj.gif)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006y8mN6gw1fae4wt2mk0g30ku1124oj.gif)
 
 
 

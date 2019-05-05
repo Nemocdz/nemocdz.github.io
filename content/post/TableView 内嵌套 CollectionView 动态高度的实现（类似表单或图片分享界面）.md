@@ -9,7 +9,7 @@ draft: false
 <!--more-->
 实现 Demo 效果如下图。
 
-![](https://ws1.sinaimg.cn/large/006tKfTcly1fi1a8609dcg30ks1127t7.gif)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fi1a8609dcg30ks1127t7.gif)
 
 ### 实现原理分析
 
