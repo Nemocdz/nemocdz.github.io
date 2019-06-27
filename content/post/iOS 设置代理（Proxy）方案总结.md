@@ -361,7 +361,7 @@ let _ = cls.perform(sel, with: "https")
 
   * 对 ATS 支持不足
 
-### 使用 WKWebURLSchemeHandler
+### 使用 WKWebURLSchemeHandler（iOS 12.2 该方法已失效）
 
 iOS 11 以上，苹果为 WKWebView 增加了 WKURLSchemeHandler 协议，可以为自定义的 Scheme 增加遵循 WKURLSchemeHandler 协议的处理。其中可以在 start 和 stop的时机增加自己的处理。
 
@@ -411,7 +411,7 @@ let config = WKWebViewConfiguration()
 config.setURLSchemeHandler(HttpProxyHandler(), forURLScheme: "http")//抛出异常
 ```
 
-但因为苹果的 setURLSchemeHandler 只能对自定义的 Scheme 进行设置，所以像 http 和 https 这种 Scheme，已经默认处理了，不能调用这个 API，需要用 KVC 取值进行设置。
+但因为苹果的 setURLSchemeHandler 只能对自定义的 Scheme 进行设置，所以像 http 和 https 这种 Scheme，已经默认处理了，不能调用这个 API，需要用 KVC 取值进行设置（iOS 12.2 上该方法已经失效，不存在此属性）。
 
 ```swift
 extension WKWebViewConfiguration{
