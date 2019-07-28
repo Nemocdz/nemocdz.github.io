@@ -4,15 +4,17 @@ date: 2017-05-21T19:15:23+08:00
 draft: false
 ---
 
-在很多电商，外卖，餐饮型应用里，都会在商品结束后评价中有一个星星组件。核心思路就是用 UIControl 并自定义实现其中的 trackTouch 的几个方法。而显示不到一个的星星，比如半个星星的思路是根据分数切割星星的图像并显示其中一部分。实现后效果如下。
+[TOC]
+
+在很多电商，外卖，餐饮型应用里，都会在商品结束后评价中有一个星星组件。核心思路就是用 `UIControl` 并自定义实现其中的 trackTouch 的几个方法。而显示不到一个的星星，比如半个星星的思路是根据分数切割星星的图像并显示其中一部分。实现后效果如下。
 
 <!--more-->
 
 ![2017-05-21 19_12_04](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1fft73ku93og30da0n0tfa.gif)
 
-### 单个星星的实现
+## 单个星星的实现
 
-对于单个星星的实现，先考虑星星有三个状态，完全置灰状态，完全高亮状态，根据百分比半高亮状态。而我这边用的是 UIButton 来实现，因为 UIButton 本身已经有普通，高亮，选择的状态。主要实现的就是百分比高亮状态。我们可以根据百分比将图像进行裁剪，让新图像的宽度只有百分比所占的整个图像的宽度。但是这时候调用 setImage，会发现图片处于整个 button 中间。这是因为 UIButton 的 ImageView 的 contentMode 默认是 AspectFit 的，而 AspectFit 是默认居中的。Contentmode 中的 UIViewContentModeLeft，是不会把长边缩放到 ImageView 的边长的。况且，直接改变 UIButton 里的 ImageView 的 ContentMode 是没有效果的。要通过 UIControl 的 contentVerticalAlignment 属性（垂直）和 contentHorizontalAlignment 属性（水平）来达到类似 ImageView 的 contentMode 的效果。但是这两个属性都没有带 Fit 后缀的选项，也就是说并不会根据边长等比缩放。所以需要先把图片缩放到和 Button 大小一致。
+对于单个星星的实现，先考虑星星有三个状态，完全置灰状态，完全高亮状态，根据百分比半高亮状态。而我这边用的是 `UIButton` 来实现，因为 `UIButton` 本身已经有普通，高亮，选择的状态。主要实现的就是百分比高亮状态。我们可以根据百分比将图像进行裁剪，让新图像的宽度只有百分比所占的整个图像的宽度。但是这时候调用 setImage，会发现图片处于整个 button 中间。这是因为 `UIButton` 的 ImageView 的 contentMode 默认是 AspectFit 的，而 AspectFit 是默认居中的。ContentMode 中的 `UIViewContentModeLeft`，是不会把长边缩放到 ImageView 的边长的。况且，直接改变 UIButton 里的 ImageView 的 ContentMode 是没有效果的。要通过 `UIControl` 的 contentVerticalAlignment 属性（垂直）和 contentHorizontalAlignment 属性（水平）来达到类似 ImageView 的 contentMode 的效果。但是这两个属性都没有带 Fit 后缀的选项，也就是说并不会根据边长等比缩放。所以需要先把图片缩放到和 Button 大小一致。
 
 ![屏幕快照 2017-05-21 下午6.32.58](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1fft5yrflcoj30dl06c3za.jpg)
 
@@ -49,7 +51,7 @@ draft: false
 }
 ```
 
-而全高亮的状态可以设置为 UIButton 的点击态
+而全高亮的状态可以设置为 `UIButton` 的点击态
 
 ```objective-c
 - (void)setHighlightedImage:(UIImage *)highlightedImage{
@@ -58,9 +60,9 @@ draft: false
 }
 ```
 
-而点击事件交由给上层的 UIControl 去处理，因为点击的时候，除了点击的星星本身，之前的星星也应该处于完全高亮状态。在上层初始化按钮的时候把其 userInteractionEnabled 属性设置为 NO 即可，这样触摸事件就会忽略传递到 Button 去做事件处理，从而从响应者链传递上去交由父视图的 UIControl 处理。
+而点击事件交由给上层的 `UIControl` 去处理，因为点击的时候，除了点击的星星本身，之前的星星也应该处于完全高亮状态。在上层初始化按钮的时候把其 userInteractionEnabled 属性设置为 NO 即可，这样触摸事件就会忽略传递到 Button 去做事件处理，从而从响应者链传递上去交由父视图的 `UIControl` 处理。
 
-如果点击到星星的一半，我们应该把点击点转换成小数部分给上层。C 语言的 round 函数可以四舍五入，这里的 10 代表保留一位小数，可以根据实际情况保留位数，一般评分很少需要更高精度的。
+如果点击到星星的一半，我们应该把点击点转换成小数部分给上层。C 语言的 `round` 函数可以四舍五入，这里的 10 代表保留一位小数，可以根据实际情况保留位数，一般评分很少需要更高精度的。
 
 ```objective-c
 - (CGFloat)fractionPartOfPoint:(CGPoint)point{
@@ -69,15 +71,15 @@ draft: false
 }
 ```
 
-到这里一个可以显示分数的星星按钮就完成了，接下来就是在上层的 UIControl 去处理触摸事件的响应。
+到这里一个可以显示分数的星星按钮就完成了，接下来就是在上层的 `UIControl` 去处理触摸事件的响应。
 
-### UIControl部分的实现
+## UIControl 部分的实现
 
 主要分两块，星星按钮的布局，触摸事件响应。
 
-#### 布局
+### 布局
 
-首先根据星星的数量一个个添加上视图，用 UIView 的 tag 来表示对应第几个星星按钮。
+首先根据星星的数量一个个添加上视图，用 `UIView` 的 tag 来表示对应第几个星星按钮。
 
 ```objective-c
 - (void)setupView {
@@ -109,7 +111,7 @@ draft: false
 }
 ```
 
-这时，我们可以加上两个方法去找到对应的星星 Button，根据 tag 和根据点击的 CGPoint
+这时，我们可以加上两个方法去找到对应的星星 Button，根据 tag 和根据点击的 `CGPoint`
 
 ```objective-c
 - (CDZStarButton *)starForPoint:(CGPoint)point {
@@ -134,7 +136,7 @@ draft: false
 }
 ```
 
-#### 处理触摸事件
+### 处理触摸事件
 
 我们先加上两个方法。一个是从第一个到某个星星开始从左到右依次点亮，一个是从最后一个星星到某个星星从右到左依次熄灭。
 
@@ -156,7 +158,7 @@ draft: false
 }
 ```
 
-然后设置一个评分的属性，重写其 setter 方法。allowFraction，用来判断组件是否需要分数表示，floor 函数是取最大整数，相当于直接去除小数点后面的数字。判断评分的整数部分是否已经亮着，亮着那么说明从左到右最后一个亮着的右边，反之在左边，分别调用从右到左依次熄灭，或从左到右依次点亮的方法，最后再设置分数部分。
+然后设置一个评分的属性，重写其 setter 方法。allowFraction，用来判断组件是否需要分数表示，`floor` 函数是取最大整数，相当于直接去除小数点后面的数字。判断评分的整数部分是否已经亮着，亮着那么说明从左到右最后一个亮着的右边，反之在左边，分别调用从右到左依次熄灭，或从左到右依次点亮的方法，最后再设置分数部分。
 
 ```objective-c
 - (void)setScore:(CGFloat)score{
@@ -180,7 +182,7 @@ draft: false
 }
 ```
 
-主要用到 UIControl 的四个方法
+主要用到 `UIControl` 的四个方法
 
 ![屏幕快照 2017-05-21 下午6.31.56](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1fft5y5gq92j30vt02475g.jpg)
 
@@ -267,7 +269,7 @@ draft: false
 }
 ```
 
-#### 封装
+## 封装
 
 ```objective-c
 - (instancetype)initWithFrame:(CGRect)frame
@@ -301,7 +303,7 @@ draft: false
 
 然后在 Delegate 里处理分数改变后的操作即可。
 
-### 最后
+## 最后
 
 所有源码和 [Demo](https://github.com/Nemocdz/CDZStarsControl)
 可以直接拿文件去使用或修改，也支持 Cocoapods.

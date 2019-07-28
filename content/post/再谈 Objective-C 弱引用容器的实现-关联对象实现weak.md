@@ -4,12 +4,14 @@ date: 2017-09-02T03:36:00+08:00
 draft: false
 ---
 
-之前写了一篇[文章](https://nemocdz.github.io/post/objective-c%E5%BC%B1%E5%BC%95%E7%94%A8%E5%AE%B9%E5%99%A8%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E6%80%BB%E7%BB%93/)总结了 OC 中弱引用容器实现，在小米面试中提到其中 CFFoundation 的做法，面试官问了我一个问题，这样实现后在这些元素在被销毁后，还保留在容器中会有什么问题么？我马上意识到，这些元素会变成野指针，且之前只实现了引用计数的不变，而没有实现Weak特质，也就是没有在销毁后置nil，也没有被移除，那么容器外界再访问时就会崩溃。看来之前考虑得还是太片面，也没有做更周全的实验。
+[TOC]
+
+之前写了一篇 [文章](https://nemocdz.github.io/post/objective-c%E5%BC%B1%E5%BC%95%E7%94%A8%E5%AE%B9%E5%99%A8%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E6%80%BB%E7%BB%93/) 总结了 OC 中弱引用容器实现，在小米面试中提到其中 CFFoundation 的做法，面试官问了我一个问题，这样实现后在这些元素在被销毁后，还保留在容器中会有什么问题么？我马上意识到，这些元素会变成野指针，且之前只实现了引用计数的不变，而没有实现 Weak 特质，也就是没有在销毁后置 nil，也没有被移除，那么容器外界再访问时就会崩溃。看来之前考虑得还是太片面，也没有做更周全的实验。
 
 所以看了 Runtime 源码和文章后，订正弱引用容器的一些实现方法。
 <!--more-->
 
-### Runtime 源码的 weak 关键字实现
+## Runtime 源码的 weak 关键字实现
 
 源码基于 [Runtime-709 ](https://opensource.apple.com/tarballs/objc4/)分析，当我们使用 `__weak` 关键字时，实际上调用的是 NSObject.mm 中的 `objc_initWeak()` 方法，然后进入核心方法 `storeWeak`，传入核心参数是 location（弱引用指针的地址）和 newobj（弱引用指针应该指向的）核心方法源码如下：
 
@@ -99,22 +101,22 @@ storeWeak(id *location, objc_object *newObj)
 
 **所以苹果对于 weak 的实现其实类似于通知的实现，指明谁（weak 指针）要监听谁（赋值对象）什么事件（dealloc 操作）执行什么操作（置 nil）。**
 
-### 动手实现弱引用置 nil
+## 动手实现弱引用置 nil
 
-对于弱引用不增加引用计数，之前[文章](https://nemocdz.github.io/My-blog/post/objective-c%E5%BC%B1%E5%BC%95%E7%94%A8%E5%AE%B9%E5%99%A8%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E6%80%BB%E7%BB%93/)已经探讨过，现在目的是如何仿照苹果这种设计，去实现置 nil 的操作。苹果是为了多个弱引用指针指向同一个对象才使用了表，而需要其中一个指针置 nil 的关键在于，监听 dealloc 操作。而其实在 ARC 里，重写 dealloc 方法就可以，但是怎么样不入侵整个类的 dealloc 方法呢？这时突破点在于，dealloc 中做了什么，有没有办法在 dealloc 调用的其它方法入手。
+对于弱引用不增加引用计数，之前 [文章](https://nemocdz.github.io/My-blog/post/objective-c%E5%BC%B1%E5%BC%95%E7%94%A8%E5%AE%B9%E5%99%A8%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E6%80%BB%E7%BB%93/) 已经探讨过，现在目的是如何仿照苹果这种设计，去实现置 nil 的操作。苹果是为了多个弱引用指针指向同一个对象才使用了表，而需要其中一个指针置 nil 的关键在于，监听 `dealloc` 操作。而其实在 ARC 里，重写 dealloc 方法就可以，但是怎么样不入侵整个类的 `dealloc` 方法呢？这时突破点在于，`dealloc` 中做了什么，有没有办法在 `dealloc` 调用的其它方法入手。
 
-而 MRC 中的 dealloc 方法实际上做了这些事情：
+而 MRC 中的 `dealloc` 方法实际上做了这些事情：
 
 1. 对自己所有强引用的属性发送 release 消息
 2. 对自己所有强引用的关联对象发送 release 消息
 3. ….
-4. 调用``[super dealloc]``
+4. 调用 `[super dealloc]`
 
-这时我们发现，只要此时关联对象引用计数为 1，那么发送 release 消息后则会调用它的 dealloc 方法并销毁。
+这时我们发现，只要此时关联对象引用计数为 1，那么发送 release 消息后则会调用它的 `dealloc` 方法并销毁。
 
-在它 dealloc 时置我们需要的指针为 nil 是合适的选择，因为之后的时机指向的对象也会被销毁，销毁之前置 nil 刚刚好。
+在它 `dealloc` 时置我们需要的指针为 nil 是合适的选择，因为之后的时机指向的对象也会被销毁，销毁之前置 nil 刚刚好。
 
-为了保证关联对象的引用指针为 1，在 weak 赋值时 z 只要创建一次就好了。由于我们需要置 nil 这个操作，关联对象的 dealloc 跑一个 block 是灵活性最大的选择了，也就是由关联对象持有一个 block，并在 weak 赋值时顺便告诉这个 block 里面执行什么。
+为了保证关联对象的引用指针为 1，在 weak 赋值时只要创建一次就好了。由于我们需要置 nil 这个操作，关联对象的 dealloc 跑一个 block 是灵活性最大的选择了，也就是由关联对象持有一个 block，并在 `weak` 赋值时顺便告诉这个 block 里面执行什么。
 
 ```objective-c
 @interface CDZDeallocObserver : NSObject
@@ -130,7 +132,7 @@ storeWeak(id *location, objc_object *newObj)
 @end
 ```
 
-用分类实现一个 setBlock 的方法，拓展给 NSObject 类。
+用分类实现一个 setBlock 的方法，拓展给 `NSObject` 类。
 
 ```objective-c
 const void *CDZDellocBlockKey = &CDZDellocBlockKey;
@@ -147,7 +149,7 @@ const void *CDZDellocBlockKey = &CDZDellocBlockKey;
 @end
 ```
 
-### 弱引用容器的拓展
+## 弱引用容器的拓展
 
 之前我们知道 CoreFoundation 和 MRC 法都可以使引用计数不变，那么其实我们只要在 Add 的时候顺便关联上释放时移除对象即可，因为保留一堆 nil 指针在容器内并不是一个好的选择。置 nil 其实更希望是表示这个元素不存在了。
 
@@ -182,13 +184,13 @@ const void *CDZDellocBlockKey = &CDZDellocBlockKey;
 
 这样才能保证后续在对象销毁时，用容器获取的对象是正确的（置 nil 或被移除）。
 
-### 最后
+## 最后
 
 更改后的方案 [Demo](https://github.com/Nemocdz/OCWeakContainer) 已经更新，之前对于内存管理的理解不够深入而导致错误的文章希望不要误导了太多人。
 
 如果您觉得有帮助,不妨给个 star 鼓励一下,欢迎关注&交流
 
-##### 参考链接
+## 参考链接
 
 - [weak 弱引用的实现方式](http://www.desgard.com/weak/)
 - [iOS管理对象内存的数据结构以及操作算法--SideTables、RefcountMap、weak_table_t-一](http://www.jianshu.com/p/ef6d9bf8fe59)

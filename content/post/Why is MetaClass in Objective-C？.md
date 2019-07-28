@@ -4,11 +4,13 @@ date: 2017-09-15T01:40:00+08:00
 draft: false
 ---
 
+[TOC]
+
 这篇文章源于美团面试官问的我一个问题，为什么 Objective-C 中有 Class 和 MetaClass 这种设计？去掉是否可以？当时的我并没有深入思考过这个问题，而网上搜索的结果都是在阐述有 MetaClass 而简略的解释了原因。我认为这个问题是个很关键的问题，花了大概两周时间查阅资料，查看源码。这篇文章试图展开探讨一个问题，为什么 Objective-C 中有 MetaClass 这个设计？
 
 <!--more-->
 
-### 前置知识
+## 前置知识
 
 首先简单分析下在 Objective-C 中，对象是什么。下面源码基于 [Runtime-709](https://opensource.apple.com/tarballs/objc4/) 分析。
 
@@ -66,11 +68,11 @@ Class objc_allocateClassPair(Class superclass, const char *name,
 
 同时，实例的实例方法函数存在类结构体中，类方法函数存在 MetaClass 结构体中，而 Objective-C 的方法调用（消息）就会根据对象去找 isa 指针指向的 Class 对象中的方法列表找到对应的方法。
 
-### Python 中的 MetaClass
+## Python 中的 MetaClass
 
 再讲 Objective-C 之前，先讲讲别的语言的设计，通过各种语言的比较，可以从更广的层面去理解语言的设计思想。而之所以先讲起 Python，是因为我在搜索 MetaClass 时，搜索结果中大部分其实是讲 Python 中 MetaClass 的。
 
-先看看Python中一个对象结构是怎么样的，以下源码基于 [CPython 3.7.0 alpha 1](https://github.com/python/cpython)。
+先看看 Python 中一个对象结构是怎么样的，以下源码基于 [CPython 3.7.0 alpha 1](https://github.com/python/cpython)。
 
 ```c
 //object.h
@@ -81,9 +83,9 @@ typedef struct _object {
 } PyObject;
 ```
 
-和Objective-C中类似，ob_type其实就是一个isa指针，代表是什么类型。
+和 Objective-C 中类似，ob_type 其实就是一个 isa 指针，代表是什么类型。
 
-而再看看PyTypeObject是怎么样的。
+而再看看 `PyTypeObject` 是怎么样的。
 
 ```c
 //object.h
@@ -102,7 +104,7 @@ typedef struct {
 } PyVarObject;
 ```
 
-PyVarObject 是一种可变长度对象，是在 PyObject 基础上加上了对象的长度。而开始的内存包括了 ob_base 这个 PyObject，就代表可以用 PyObject 指针进行引用。所以可以说，结构体中刚开始的部分是一个 PyObject 对象，在 Python 中引用就是一个对象。那么 PyTypeObject 开头是一个 PyVarObject，也就是一个对象。也就是说，Python 里的 Class，也是一个对象。
+`PyVarObject` 是一种可变长度对象，是在 `PyObject` 基础上加上了对象的长度。而开始的内存包括了 ob_base 这个 `PyObject`，就代表可以用 `PyObject` 指针进行引用。所以可以说，结构体中刚开始的部分是一个 `PyObject` 对象，在 Python 中引用就是一个对象。那么 `PyTypeObject` 开头是一个 `PyVarObject`，也就是一个对象。也就是说，Python 里的 Class，也是一个对象。
 
 
 ```python
@@ -130,17 +132,17 @@ PyTypeObject PyType_Type = {
 };
 ```
 
-可以发现 type 关键字是 PyType_Type 的一个引用，而 PyType_Type 是返回一个 PyTypeObject，生成类的对象。而 PyVarObject_HEAD_INIT 递归引用了自己（PyType_Type）作为它的 type，所以可以得知 `type(class) == type` 。也就是说，Python 中类的 isa 指针指向 type，也就说 type 其实就是 MetaClass，而同时 `type(type) ==  type`，也就是 type 的 isa 指针指向 type 自身。那么 Python 的对象链就如下图。
+可以发现 type 关键字是 PyType_Type 的一个引用，而 PyType_Type 是返回一个 `PyTypeObject`，生成类的对象。而 PyVarObject_HEAD_INIT 递归引用了自己（PyType_Type）作为它的 type，所以可以得知 `type(class) == type` 。也就是说，Python 中类的 isa 指针指向 type，也就说 type 其实就是 MetaClass，而同时 `type(type) ==  type`，也就是 type 的 isa 指针指向 type 自身。那么 Python 的对象链就如下图。
 
 ![86fbc69def5f2afddd652a5d83e69456_b](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gy1fjjgbu36h1j30go0amjrz.jpg)
 
 而 Objective-C 不太一样的是，并不是每一个类都有一个 MetaClass，而是所有的类默认都是同一个 MetaClass。当然，Python 里可以自定义新的 MetaClass。
 
-Python 中为何要使用元类的原因可能是，Python 希望让使用者对类有着最高的控制权，可以通过对元类的自定义而改变制造类的过程（例如 Django 里的 ORM）。也就是，Python 开放了面向对象中**类的制造者的权限**。而同时，根据 StackOverFlow 这个[问答](https://stackoverflow.com/questions/100003/what-is-a-metaclass-in-python)，Python 的类的设计是借鉴于 Smalltalk 这门语言。
+Python 中为何要使用元类的原因可能是，Python 希望让使用者对类有着最高的控制权，可以通过对元类的自定义而改变制造类的过程（例如 Django 里的 ORM）。也就是，Python 开放了面向对象中**类的制造者的权限**。而同时，根据 StackOverFlow 这个 [问答](https://stackoverflow.com/questions/100003/what-is-a-metaclass-in-python)，Python 的类的设计是借鉴于 Smalltalk 这门语言。
 
 Smalltalk！！Objective-C 的特性基本上是照搬的 Smalltalk，看来 Smalltalk 里可以找到一些线索。
 
-### Smalltalk-面向对象的前辈
+## Smalltalk-面向对象的前辈
 
 **Smalltalk**，被公认为历史上第二个面向对象的语言，其亮点是它的**消息发送**机制。
 
@@ -164,7 +166,7 @@ Smalltalk 中的 MetaClass 的设计是 Smalltalk-80 加入的。而之前的 Sm
 
 这个问题，我思索许久，发现其实是一个对面向对象的哲学思想问题，要对这个问题下结论，不得不重新讲讲面向对象。
 
-### 从 Smalltalk 重新认识面向对象
+## 从 Smalltalk 重新认识面向对象
 
 以前谈到面向对象，总会提到，面向对象三特征：**封装、继承、多态**。但其实，面向对象中也分流派，如 C++ 这种来自 Simula 的设计思想的，更注重的是**类的划分**，因为方法调用是静态的。而如 Objective-C 这种借鉴 Smalltalk 的，更注重的是**消息传递**，是动态响应消息。
 
@@ -179,7 +181,7 @@ Smalltalk 中的 MetaClass 的设计是 Smalltalk-80 加入的。而之前的 Sm
 
 消息传递对于面向对象的设计，其实在于给出一种对消息的解决方案。而面向对象优点之一的复用，在这种设计里，更多在于**复用解决方案**，而不是单纯的类本身。这种思想就如设计组件一般，关心接口，关心组合而非类本身。其实之所以有 MetaClass 这种设计，我的理解并不是先有 MetaClass，而是在万物都是对象的 Smalltalk 里，向对象发送消息的基本解决方案是统一的，希望复用的。而实例和类之间用的这一套通过 isa 指针指向的 Class 单例中存储方法列表和查询方法的解决方案的流程，是应该在类上复用的，而 MetaClass 就顺理成章出现罢了。
 
-### 最后
+## 最后
 
 回到一开始那个问题，**为什么要设计 MetaClass，去掉把类方法放到类里面行不行？**
 
@@ -187,9 +189,9 @@ Smalltalk 中的 MetaClass 的设计是 Smalltalk-80 加入的。而之前的 Sm
 
 PS：笔者这个问题从 MetaClass 入手去思考，是百思不得其解的。后来看了很多面向对象的东西，才发现这不过是一个产物，而并不是一个重点。
 
-PSS：对于类的实现，Javascript 中那种使用 Protocol 实现的方式也很有意思，受限于篇幅，暂不展开
+PSS：对于类的实现，JavaScript 中那种使用 Protocol 实现的方式也很有意思，受限于篇幅，暂不展开
 
-#### 参考链接
+## 参考链接
 
 * [What is a meta-class in Objective-C?](http://www.cocoawithlove.com/2010/01/what-is-meta-class-in-objective-c.html)
 * [StackOverFlow-What is a metaclass in Python?](https://stackoverflow.com/questions/100003/what-is-a-metaclass-in-python)

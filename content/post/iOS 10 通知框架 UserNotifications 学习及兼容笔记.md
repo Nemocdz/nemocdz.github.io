@@ -4,7 +4,9 @@ date: 2017-07-28T18:18:13+08:00
 draft: false
 ---
 
-在 iOS 10 上，苹果将原来散落在UIKit中各处的用户通知相关的代码进行重构，剥离，打造了一个全新的通知框架-UserNotifications。笔者最近在开发公司通知相关的需求，跟着 WWDC2016 的视频和官方文档，学习了一下新框架。同时，在学习过程中，和老框架对应 API 进行对比，有了个人的感受和看法。
+[TOC]
+
+在 iOS 10 上，苹果将原来散落在 UIKit 中各处的用户通知相关的代码进行重构，剥离，打造了一个全新的通知框架 UserNotifications。笔者最近在开发公司通知相关的需求，跟着 WWDC 2016 的视频和官方文档，学习了一下新框架。同时，在学习过程中，和老框架对应 API 进行对比，有了个人的感受和看法。
 
 <!--more-->
 
@@ -15,9 +17,9 @@ draft: false
 * 展示和响应本地/远程通知
 * App Extension
 
- 在 UserNotifications 框架中，最核心的类是 **UNUserNotificationCenter**,这个类的是这三项功能的管理类，通过注入到 currentNotificationCenter 进行对消息的管理。而在之前，大部分操作的管理者 UIApplication 的单例。
+ 在 UserNotifications 框架中，最核心的类是 **UNUserNotificationCenter**，这个类的是这三项功能的管理类，通过注入到 currentNotificationCenter 进行对消息的管理。而在之前，大部分操作的管理者 `UIApplication` 的单例。
 
-### 1.申请权限/注册配置
+## 1.申请权限/注册配置
 
 在新框架中，将申请权限和注册配置拆分为两个 API，使得职责更加分明。先看旧框架的实现。
 
@@ -33,7 +35,7 @@ Category 的概念，是一个通知的种类。对同种类的通知，可以�
 
 而在老的通知框架中，上面第二行代码中可以看到，Category 和展示样式一同绑定起来用于申请权限。实际上，Category 的概念用于区分接收消息的种类，也就是其实这个概念属于接收消息后进行自定义处理的使用者，也就是 App 内部开发。而对于申请权限，其实最终是向 App 外部的交互，也就是 App 用户关心的。而新框架进行拆分后，就更加自由和职责区分了。
 
-UserNotifications 中请求权限的用法
+UserNotifications 中请求权限的用法：
 
 ```objective-c
 [[UNUserNotificationCenter currentNotificationCenter] requestAuthorizationWithOptions:... completionHandler:^(BOOL granted, NSError * _Nullable error) {
@@ -56,20 +58,20 @@ UserNotifications 中请求权限的用法
 }
 ```
 
-获取操作被放在 AppDelegate 的回调中，如果按照新框架的设计，应该会被设计成一个带 callBack 的 API。所以笔者猜测沿用旧设计的原因是，在以后，获取 token 的操作不一定由发起请求后产生，也许可能会有多种情况下产生获取操作，也可能 token 会过期可以进行更新，重置操作。所以 delegate 的集中式管理更加拥有拓展性，当然也有可能这个 API 忘记迁移哈哈。
+获取操作被放在 `AppDelegate` 的回调中，如果按照新框架的设计，应该会被设计成一个带 callBack 的 API。所以笔者猜测沿用旧设计的原因是，在以后，获取 token 的操作不一定由发起请求后产生，也许可能会有多种情况下产生获取操作，也可能 token 会过期可以进行更新，重置操作。所以 delegate 的集中式管理更加拥有拓展性，当然也有可能这个 API 忘记迁移哈哈。
 
-#### 配置 Category 并注册
+### 配置 Category 并注册
 
 对于 Category 的作用，上文已经有介绍，而 Category 中目前主要的功能，是对应一组按钮操作。
 
 Category 的使用分四步
 
 1. 创建 Category，设置 identifer，配置一组按钮（可无）
-2. 将 Category 注册到 UIApplication(旧)/UNNotificationCenter(新)中
+2. 将 Category 注册到 `UIApplication`(旧)/`UNNotificationCenter`(新)中
 3. 发送本地或远程消息时需要按钮或自定义视图时带上对应的 categoryIdentifer
 4. 收到消息进行响应时通过消息中携带的 categoryIdentifer 进行分类，可以指定不同的操作
 
-旧框架中按钮动作对象 UIUserNotificationAction 和新的 UNNotificationAction 差异性不大，主要关心的是
+旧框架中按钮动作对象 `UIUserNotificationAction` 和新的 `UNNotificationAction` 差异性不大，主要关心的是
 
 * 按钮上显示的文字
 * 按钮的 identifer，用于区分按钮
@@ -88,26 +90,26 @@ UNNotificationAction *callDriverAction = [UNNotificationAction actionWithIdentif
 
 options 中可以选择是否需要解锁后才能操作、按钮颜色是否为红色（代表操作有破坏性）、是否打开 App。
 
-然后将整组按钮加入 UNNotificationCategory（新）或 UIUserNotificationCategory（旧）中。
+然后将整组按钮加入 `UNNotificationCategory`（新）或 `UIUserNotificationCategory`（旧）中。
 
 这两个对象差异性在于
 
 * 旧框架分为可变对象和不可变对象，新框架只有不可变对象加上实例化方法
-* 旧框架按钮有两种使用环境，所以需要设置 UIUserNotificationActionContext
-* 新框架支持配置按钮的响应是否发送到 UNNotificationCenter的Delegate 或 CarPlay 中
+* 旧框架按钮有两种使用环境，所以需要设置` UIUserNotificationActionContext`
+* 新框架支持配置按钮的响应是否发送到 `UNNotificationCenter` 的 Delegate 或 CarPlay 中
 * 新框架支持 Intent 框架（SiriKit 使用到）
 
-##### UIUserNotificationActionContext
+#### UIUserNotificationActionContext
 
-* UIUserNotificationActionContextDefault-对应 iOS 10 以下的的“提醒”样式，是一个弹框
-* UIUserNotificationActionContextMinimal-对应 iOS 10 以下的“横幅”样式，最多支持两个按钮横向并排，多于两个按钮会取前两个
+* `UIUserNotificationActionContextDefault`：对应 iOS 10 以下的的“提醒”样式，是一个弹框
+* `UIUserNotificationActionContextMinimal`：对应 iOS 10 以下的“横幅”样式，最多支持两个按钮横向并排，多于两个按钮会取前两个
 
 为什么这个在新的框架中被去掉了呢？
 
 * iOS 10 上，提醒样式不再是一个弹框，而是和“横幅”统一，只是不会主动往上收起
 * iOS 10 上，横幅的按钮不再是横向并排，而是竖着排放，也不会限制个数
 
-之后调用 setNotificationCategories 方法注册即可
+之后调用 `setNotificationCategories` 方法注册即可
 
 ```objective-c
 [[UNUserNotificationCenter currentNotificationCenter]setNotificationCategories:[NSSet setWithObject:self.category]];
@@ -125,29 +127,29 @@ options 中可以选择是否需要解锁后才能操作、按钮颜色是否为
 
 而对于按钮的操作响应，将在第三部分响应通知中介绍。
 
-### 2.发送本地通知
+## 2.发送本地通知
 
-在 iOS 10 以前，本地通知的类用的是 UILocalNotification。而在 UserNotifications 框架中，将本地通知和远程通知统一起来，然后将通知拆分成 request=content（内容）+trigger（触发器）的模式，十分像网络请求的思路。这样设计的好处是对于远程通知和本地通知对于响应的处理得到统一，同时也不会像以前一样，将本地特有的功能随意堆砌在本地通知类中，而是通过差异化配置类去进行注入。
+在 iOS 10 以前，本地通知的类用的是 `UILocalNotification`。而在 `UserNotifications` 框架中，将本地通知和远程通知统一起来，然后将通知拆分成 request=content（内容）+trigger（触发器）的模式，十分像网络请求的思路。这样设计的好处是对于远程通知和本地通知对于响应的处理得到统一，同时也不会像以前一样，将本地特有的功能随意堆砌在本地通知类中，而是通过差异化配置类去进行注入。
 
-#### UNNotificationContent
+### UNNotificationContent
 
 新的通知内容类，有可变子类。同时有以下新功能
 
-* 支持一个 UNNotificationAttachment（附件）数组，附件用一个 identifer+文件路径构成，可携带视频/图片等，而这些内容也为 iOS 10 的 RichNotification 自定义视图提供了素材
+* 支持一个 `UNNotificationAttachment`（附件）数组，附件用一个 identifer+文件路径构成，可携带视频/图片等，而这些内容也为 iOS 10 的 RichNotification 自定义视图提供了素材
 * 支持 Title+Subtitle，Apns 对应字段也同步支持
-* 通知声音有了特定类 UNNotificationSound 进行管理，以后拓展性，自由度更好了
+* 通知声音有了特定类 `UNNotificationSound` 进行管理，以后拓展性，自由度更好了
 * threadIdentifer(主要用于 Extesion Content 中，在最后一节 App Extension 中会介绍)
 
-#### UNNotificationTrigger
+### UNNotificationTrigger
 
-而之前散落成一个个不同类型的触发相关属性，也被汇总成了 UNNotification 的子类。有以下几个类
+而之前散落成一个个不同类型的触发相关属性，也被汇总成了 `UNNotification` 的子类。有以下几个类
 
-* UNPushNotificationTrigger-这个类代表这条消息是由 APNs 推送过来的，也就是这个 trigger 是否是这个类是**区分本地通知和远程通知**的标志，对于做多系统 b 版本兼容时，很有帮助
-* UNTimeIntervalNotificationTrigger-根据相隔时间触发，就和计时器一样，**注意 timeInterval 要大于 0，且希望 repeats 的话，需要 timeInterval 大于 60**
-* UNCalendarNotificationTrigger-根据日历时间触发
-* UNLocationNotificationTrigger-根据定位在某个位置触发
+* `UNPushNotificationTrigger`：这个类代表这条消息是由 APNs 推送过来的，也就是这个 trigger 是否是这个类是**区分本地通知和远程通知**的标志，对于做多系统 b 版本兼容时，很有帮助
+* `UNTimeIntervalNotificationTrigger`：根据相隔时间触发，就和计时器一样，**注意 timeInterval 要大于 0，且希望 repeats 的话，需要 timeInterval 大于 60**
+* `UNCalendarNotificationTrigger`：根据日历时间触发
+* `UNLocationNotificationTrigger`：根据定位在某个位置触发
 
-#### UNNotificationRequest
+### UNNotificationRequest
 
 request 除了包含 content 和 trigger 外，还有一个非常主要的属性，那就是 **identifer**。
 
@@ -182,7 +184,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 - (void)removeAllDeliveredNotifications;//移除所有通知中心里的通知
 ```
 
-### 3.展示和响应
+## 3.展示和响应
 
 在旧框架里面，这部分 API 是最为混乱的部分。一共有 1..2.....7 个 delegate......而且之中有的还有取代关系，也就是有其中一个另一个不执行......
 
@@ -202,13 +204,13 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 - (void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult result))completionHandler;//iOS 7 以上收到远程通知调用(未被废弃)
 ```
 
-这么乱，让我重新分类。
+这么乱，笔者重新分类如下：
 
 * 收到通知
 * 点击通知本身
 * 点击通知的自定义按钮
 
-#### 收到通知
+### 收到通知
 
 在触发本地通知时，App 并不会被唤醒，所以本地只有前台时才有回调。
 
@@ -216,17 +218,17 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 * 远程+前台-`didReceiveRemoteNotification` 和  `didReceiveRemoteNotification:fetchCompletionHandler` 若有后面则只执行后面那个
 * 远程+后台-唤醒并执行 `didReceiveRemoteNotification:fetchCompletionHandler`
 
-#### 点击通知本身
+### 点击通知本身
 
-* 本地+App 存活-`didReceiveLocalNotification`
+* 本地+App 存活：`didReceiveLocalNotification`
 
-* 本地+App 未存活-`-(BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions`，其中 lanchOptions 中 UIApplicationLaunchOptionsLocalNotificationKey 为 UILocalNotification 对象
+* 本地+App 未存活：`-(BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions`，其中 lanchOptions 中 UIApplicationLaunchOptionsLocalNotificationKey 为 UILocalNotification 对象
 
-* 远程+App 存活-`didReceiveRemoteNotification` 和 `didReceiveRemoteNotification:fetchCompletionHandler` 若有后面则只执行后面那个
+* 远程+App 存活：`didReceiveRemoteNotification` 和 `didReceiveRemoteNotification:fetchCompletionHandler` 若有后面则只执行后面那个
 
-* 远程+App 未存活-`didReceiveRemoteNotification:fetchCompletionHandler` 有则执行，无则 `-(BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions`，其中 lanchOption s中 UIApplicationLaunchOptionsRemoteNotificationKey 为通知的 userInfo
+* 远程+App 未存活：`didReceiveRemoteNotification:fetchCompletionHandler` 有则执行，无则 `-(BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions`，其中 lanchOptions 中 `UIApplicationLaunchOptionsRemoteNotificationKey` 为通知的 userInfo
 
-#### 点击自定义按钮
+### 点击自定义按钮
 
 * iOS 9 `handleActionWithIdentifier`，有 responseInfo 后缀的优先调，无则调用无后缀的
 * iOS 8 调用无后缀的
@@ -235,7 +237,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 而新框架单纯拆分为收到消息+点击事件响应，且不再在 API 层面区分远程与本地通知，使对待通知的路径变得统一。
 
-#### 通知的收到
+### 通知的收到
 
 在前台的时候，收到不管是本地还是远程通知都会被新的 delegate 接管。以前的通知框架，在前台收到通知时，默认是不展示（没有横幅等）的。而新 delegate 可以在前台收到通知后，展示前，做一些处理，包括以什么形式展示，已经做一些自定义操作。而这个 Delegate 只有 App 在前台才会执行。因为在后台 App 收到通知时，通知不会唤醒 App（不是唤起），而 App 可能是被杀死的，所以这个 Delegate 没有被赋值，所以统一只在 App 在前台时才执行。而将新的 API 对应旧的 API 转换起来的话，就是下面的代码。
 
@@ -266,7 +268,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 而 CompletionHandler 里传入希望通知支持的类型（横幅、红点、声音），在自定义操作完成后执行这个 block 就可。当然可以在这里为不同消息定制不同的支持类型。
 
-#### 点击通知或按钮的操作响应
+### 点击通知或按钮的操作响应
 
 新框架中，点击操作和收到通知的 API 的响应终于被区分开了。而且点击操作也包含点击通知本身，以及有了点清除关闭通知的事件响应。拆分点击和收到的 API 是很好的，因为点击通知和按钮时，实际上会将 App 唤起到前台，一般这时候需要进行页面跳转，界面状态恢复等等，这些在收到通知时是没有必要的。
 
@@ -324,7 +326,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 **注意 -(void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult result))completionHandler;** 这个方法并未随着旧框架被废弃，还是正常使用。
 
-### 4.App Extension
+## 4.App Extension
 
 关于新通知框架的 Extension，有以下两个
 
@@ -332,9 +334,9 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 
 
-#### NotificationService Extension
+### NotificationService Extension
 
-这个 Extension 允许我们在远程通知收到前做一些修改。因为之前 App 内 UNNotificaionCenter 的 Delegte 并不能在 App 不存活情况下执行，所以有了这个 Extension 来提供这样的功能。新建 NotificationService 的 target 后，发现系统会自动生成了 UNNotificationServiceExtension 的子类。其中重写方法的模板，系统也生成好了。
+这个 Extension 允许我们在远程通知收到前做一些修改。因为之前 App 内 `UNNotificaionCenter` 的 Delegte 并不能在 App 不存活情况下执行，所以有了这个 Extension 来提供这样的功能。新建 NotificationService 的 target 后，发现系统会自动生成了 `UNNotificationServiceExtension` 的子类。其中重写方法的模板，系统也生成好了。
 
 ```objective-c
 @interface NotificationService ()
@@ -365,9 +367,9 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 
 在推送 payload 中增加一个 `mutable-content` 值为 1 来启用这个 Extension，暂时还不支持本地通知。
 
-#### NotificationContent Extension
+### NotificationContent Extension
 
-这个就是实现 Rich Notification 的拓展。新建这个 Target 后，可以发现自动生成了一个 ViewController 并遵循了 UserNotificationsUI 框架的 UNNotificationContentExtension 协议。又是一个新框架，看来之后在通知视图上的功能将会变得更强大。
+这个就是实现 Rich Notification 的拓展。新建这个 Target 后，可以发现自动生成了一个 ViewController 并遵循了 UserNotificationsUI 框架的 `UNNotificationContentExtension` 协议。又是一个新框架，看来之后在通知视图上的功能将会变得更强大。
 
 ```objective-c
 - (void)didReceiveNotification:(UNNotification *)notification {
@@ -384,7 +386,7 @@ request 除了包含 content 和 trigger 外，还有一个非常主要的属性
 1. Request 的 Identifer 一致，相当于更新整个通知，同时视图也重新加载
 2. 还记得之前说的 Content 的 threadIdentifer 么，这个相同时，这个方法也会重新调用，也就是这个是用来标识同一个流程的的通知，当然，通知还是两条，只是视图从通知 A 状态到通知 B 状态了
 
-而第二个方法，实在通知响应时，比如按钮响应时，先在这个 Extension 里拦截，可以进行响应修改，视图改变等操作，然后通过 CompletionHandler 的 UNNotificationContentExtensionResponseOption 来选择放行这些响应。其中 UNNotificationContentExtensionResponseOptionDismissAndForwardAction 才可以将响应放行到主 App 里 UNNotificationCenter 的 delegate 方法中。
+而第二个方法，实在通知响应时，比如按钮响应时，先在这个 Extension 里拦截，可以进行响应修改，视图改变等操作，然后通过 CompletionHandler 的 `UNNotificationContentExtensionResponseOption` 来选择放行这些响应。其中 `UNNotificationContentExtensionResponseOptionDismissAndForwardAction` 才可以将响应放行到主 App 里 `UNNotificationCenter` 的 delegate 方法中。
 
 同时这个 Extension 也有自己的 Storyboard 和 Info.plist。
 
@@ -396,13 +398,13 @@ Category 代表此类 categoryIdentifer 会触发这个 ViewController，可以�
 
 SizeRatio 代表高/宽比，其中宽固定为屏幕宽度，也就是用这个来调整视图的高度。
 
-### iOS 11 New
+## iOS 11 New
 
 都是一些小改动，增加一些细分化API 等，可以在苹果官方文档找到。
 
 https://developer.apple.com/documentation/usernotifications?changes=latest_major&language=objc
 
-### 总结
+## 总结
 
 #### iOS 10 新通知框架和旧框架差异性
 
@@ -459,11 +461,11 @@ PPPS：此文又名《iOS 10 通知框架，你真的懂么？》
 所有源码和 [Demo](https://github.com/Nemocdz/iOS10NotificationTest) 
 如果您觉得有帮助,不妨给个 star 鼓励一下,欢迎关注&交流
 
-##### 参考链接
+## 参考链接
 
 * [活久见的重构 - iOS 10 UserNotifications 框架解析](https://onevcat.com/2016/08/notification/)
 
 * [AppleDocument-PaylodReference](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/PayloadKeyReference.html)
 
-  ​
+  
 

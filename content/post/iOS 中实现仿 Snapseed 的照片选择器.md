@@ -4,6 +4,8 @@ date: 2016-12-04T01:55:13+08:00
 draft: false
 ---
 
+[TOC]
+
 ImagePickerController（图片选择器）是 iOS 开发中一个很常用的 UI 控件。作为摄影爱好者，而 Google 出品的摄影后期 App，Snapseed 中那个图片选择器，好看又实用，便尝试着仿写了一个。
 
 <!--more-->
@@ -13,14 +15,15 @@ ImagePickerController（图片选择器）是 iOS 开发中一个很常用的 UI
 实现原理从界面说起。
 界面可以分解为一个背景图层用于点击关闭（空白处点击消失），一个横向可滚动的 Collectionview 用于显示图库里的图片，一个 Tableview 用于存放功能按钮。
 
-##1. 功能按钮的 Tableview
+## 1.功能按钮的 Tableview
+
 先从简单的 Tableview说起，从小模块到大模块应该是以下方面。
 
 * 自定义数组数据对象 item 方便调整按钮的文字图片数量功能
 * 自定义 Tableview 的 cell 方便样式调整，cell 中属性根据对应 item 设置
 * 自定义 Tableview 的 datasourece 在之中设置 cell 和 item 的对应关系
 * Tableview 的 deleagte，设置点击事件
-* 点击功能实现，设置 UIImagePickerController
+* 点击功能实现，设置 `UIImagePickerController`
 * Tableview 的 View 初始化，设置 datasource，view 绘制
 
 自定义 item 对象，item 对象定义了 Action 的显示名字，类型，图片
@@ -53,7 +56,6 @@ typedef NS_ENUM(NSInteger, CDZImagePickerActionType) {
     return self;
 }
 ```
----
 自定义 cell 对象，封装一个方法来对应 item 和 cell 的关系
 
 ```objective-c
@@ -62,7 +64,7 @@ typedef NS_ENUM(NSInteger, CDZImagePickerActionType) {
     self.imageView.image = item.actionImage;
 }
 ```
-可以重写 layoutSubviews 方法达到 cell 中文字，图片样式自定义的效果，比如可以写有图片和无图片的样式布局
+可以重写 `layoutSubviews` 方法达到 cell 中文字，图片样式自定义的效果，比如可以写有图片和无图片的样式布局
 
 ```objective-c
 - (void)layoutSubviews{
@@ -81,10 +83,8 @@ typedef NS_ENUM(NSInteger, CDZImagePickerActionType) {
     }
 }
 ```
----
-自定义 datasource，这一步可以根据个人选择，个人习惯是把 datasource 从 Viewcontroller 里抽离，可以让 Controller更少代码，datasource 有数组对象用于存放 item
+自定义 datasource，这一步可以根据个人选择，个人习惯是把 datasource 从 Viewcontroller 里抽离，可以让 Controller更少代码，datasource 有数组对象用于存放 item `@property (nonatomic, strong) NSMutableArray *itemArray;` 
 
-`@property (nonatomic, strong) NSMutableArray *itemArray;` 
 实现 datasource 方法。
 
 ```objective-c
@@ -104,7 +104,6 @@ typedef NS_ENUM(NSInteger, CDZImagePickerActionType) {
     return cell;
 }
 ```
----
 实现 delegate 和点击事件
 
 ```objective-c
@@ -191,7 +190,6 @@ typedef NS_ENUM(NSInteger, CDZImagePickerActionType) {
 ```
 iOS 10 还要检查一下相机和图库的权限，记得在 info.plist 中添加两行，不然会崩溃
 ![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006y8mN6gw1fadyvsos06j30r4024754.jpg)
----
 最后在是 Tableview 初始化与绘制，在 datasource 初始化自己需要的按钮 item 数组（acctionArray）
 
 ```objective-c
@@ -216,10 +214,8 @@ iOS 10 还要检查一下相机和图库的权限，记得在 info.plist 中添�
     return _actionView;
 }
 ```
----
+## 2.展示照片的 Collecionview
 
----
-##2.展示照片的 Collecionview
 Collecionview 的实现思路和 Tableview 类似
 
 * 自定义 Collectionview 的 cell 实现样式调整
@@ -229,9 +225,9 @@ Collecionview 的实现思路和 Tableview 类似
 * 实现 Collecitonview 的 Delegate，设置点击事件
 * 实现 Collectionview 的初始化和视图绘制
 
-cell 的自定义主要是重写其 initWithFrame 方法添加 imageview（**注意 Collectionviewcell 只用 initWithFrame 方式初始化，Tableviewcell 初始化方法有多种**），并在 layoutSubviews 里改变 Imageview 的大小,和 Tableview 类似写一个 setCellFromItem 的方法解析 item 数据。而 Photoskit 获取的图片对象为 PHAsset，用PHImageManage 的方法根据将其解析为 size 为 cell 的大小 UIImage，加快加载速度，按需加载（关于 PhotosKit 的优点不再赘述，iOS 8 以后苹果只保留了 PhotosKit 用于获取系统图片）
+cell 的自定义主要是重写其 `initWithFrame` 方法添加 imageview（**注意 Collectionviewcell 只用 initWithFrame 方式初始化，Tableviewcell 初始化方法有多种**），并在 `layoutSubviews` 里改变 Imageview 的大小,和 Tableview 类似写一个 setCellFromItem 的方法解析 item 数据。而 PhotosKit 获取的图片对象为 `PHAsset`，用 `PHImageManage` 的方法根据将其解析为 size 为 cell 的大小 `UIImage`，加快加载速度，按需加载（关于 PhotosKit 的优点不再赘述，iOS 8 以后苹果只保留了 PhotosKit 用于获取系统图片）
 
-PhotoKits 获取时，注意两个地方，targetSize 传入的是 pixel，而不是平时用的 size，且 option 里的 resizeMode 默认为 None（不缩放），不重写 resizeMode 属性那么只会抓取不缩放的图，在意质量可以设置 resizeMode 为 Exact（精确），追求速度可以设置为 Fast(这样不会完全按照设置的 targetSize 去获取图片)
+PhotosKit 获取时，注意两个地方，targetSize 传入的是 pixel，而不是平时用的 size，且 option 里的 resizeMode 默认为 None（不缩放），不重写 resizeMode 属性那么只会抓取不缩放的图，在意质量可以设置 resizeMode 为 Exact（精确），追求速度可以设置为 Fast(这样不会完全按照设置的 targetSize 去获取图片)
 
 ```objective-c
 - (instancetype)initWithFrame:(CGRect)frame{
@@ -265,7 +261,7 @@ PhotoKits 获取时，注意两个地方，targetSize 传入的是 pixel，而�
 ```
 
 ---
-Datasource 也类似，定义一个 itemArray 用于存放图片对象 PHAsset 
+Datasource 也类似，定义一个 itemArray 用于存放图片对象 `PHAsset` 
  `@property (nonatomic, strong) NSMutableArray *itemArray;` 
 实现 Datasource 方法，和 Tableview 类似（**不用判断 cell 是 nil 是因为 Collectionviewcell 的初始化只有一种**）
 
@@ -298,7 +294,7 @@ Datasource 也类似，定义一个 itemArray 用于存放图片对象 PHAsset
 }
 ```
 ---
-Collectionview 的布局，cell 的大小排列和间距等，都是由 CollectionviewLayout 决定的，布局是线性的话，推荐用官方的子类 Collectionviewflowlayout，其 Deleagate 是CollectionviewDeleagateFlowLayout，是 CollectionviewDelegate 的子 Delegate。
+Collectionview 的布局，cell 的大小排列和间距等，都是由 `UICollectionViewLayout` 决定的，布局是线性的话，推荐用官方的子类 `UICollectionViewFlowLayout`，其 Deleagate 是 `UICollectionviewDeleagateFlowLayout`，是 `UICollectionViewDelegate` 的子 Delegate。
 
 ```objective-c
 - (UICollectionViewFlowLayout *)photosFlowLayout{
@@ -372,8 +368,8 @@ Collectionview 的布局，cell 的大小排列和间距等，都是由 Collecti
 }
 ```
 ---
-##3.透明图层（用于实现空白处点击消失）
-比较简单，增加一个 tap 手势即可，直接上代码（记得实现 UIGestureRecognizerDelegate）
+## 3.透明图层（用于实现空白处点击消失）
+比较简单，增加一个 tap 手势即可，直接上代码（记得实现 `UIGestureRecognizerDelegate`）
 
 ```objective-c
 - (UIView *)backgroundView{
@@ -389,7 +385,7 @@ Collectionview 的布局，cell 的大小排列和间距等，都是由 Collecti
 }
 ```
 
-##4.收尾&封装
+## 4.收尾&封装
 定义一个 block 用于回调传照片
 ``typedef void (^CDZImageResultBlock) (UIImage *image);``
 一个内部block属性
@@ -403,7 +399,7 @@ Collectionview 的布局，cell 的大小排列和间距等，都是由 Collecti
     [controller presentViewController:self animated:YES completion:nil];
 }
 ```
-在 Dealloc 方法里调用 block 回调
+在 `dealloc` 方法里调用 block 回调
 
 ```objective-c
 - (void)dealloc{
@@ -412,7 +408,7 @@ Collectionview 的布局，cell 的大小排列和间距等，都是由 Collecti
 }
 ```
 
-##5.使用方法
+## 5.使用方法
 
 将 CDZImagePicker 文件夹拖入项目
 
@@ -445,7 +441,7 @@ imagePickerController.actionArray = [NSMutableArray arrayWithObjects:
 所有源码和 [Demo](https://github.com/Nemocdz/CDZImagePickerDemo)
 虽然不是什么很难的轮子，但希望能分享给有需要的人。
 
-关于后续的处理照片变更和获取相册权限另写了一篇[文章](https://nemocdz.github.io/My-blog/post/ios%E4%B8%AD%E6%9D%83%E9%99%90%E5%B0%81%E8%A3%85%E5%B0%8Ftips%E5%92%8C%E7%9B%91%E6%B5%8B%E7%9B%B8%E5%86%8C%E5%8F%98%E5%8C%96/)，欢迎阅读。
+关于后续的处理照片变更和获取相册权限另写了一篇 [文章](https://nemocdz.github.io/My-blog/post/ios%E4%B8%AD%E6%9D%83%E9%99%90%E5%B0%81%E8%A3%85%E5%B0%8Ftips%E5%92%8C%E7%9B%91%E6%B5%8B%E7%9B%B8%E5%86%8C%E5%8F%98%E5%8C%96/)，欢迎阅读。
 
 如果您觉得有帮助,不妨给个 star 鼓励一下,欢迎关注&交流
 

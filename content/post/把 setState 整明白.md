@@ -4,23 +4,25 @@ date: 2018-08-06T11:17:00+08:00
 draft: false
 ---
 
-加入新团队后，团队项目使用了 React Native。刚开始接触 React Native，除了学习React Native 的使用，更要了解 React.js 这个框架，才能更好的使用。而 React 框架中，笔者一开始就感觉奇妙的，就是这个看似同步，表现却不一定是同步的 setState 方法。看了网上一些文章，结论似乎都是从某几篇博客相互借鉴的结论，但里面笔者还是觉得有一些不太明白的地方，幸亏 [React.js 源码](https://github.com/facebook/react)是开源的。顺着源码看下去，一些困惑的问题终于有些眉目。
+[TOC]
+
+加入新团队后，团队项目使用了 React Native。刚开始接触 React Native，除了学习React Native 的使用，更要了解 React.js 这个框架，才能更好的使用。而 React 框架中，笔者一开始就感觉奇妙的，就是这个看似同步，表现却不一定是同步的 `setState` 方法。看了网上一些文章，结论似乎都是从某几篇博客相互借鉴的结论，但里面笔者还是觉得有一些不太明白的地方，幸亏 [React.js 源码](https://github.com/facebook/react) 是开源的。顺着源码看下去，一些困惑的问题终于有些眉目。
 
 <!--more-->
 
 开始之前，读者可思考以下几个问题：
 
-* setState 是异步还是同步的
-* 在 setTimeout 方法中调用setState的值为何马上就能更新
-* setState 中传入一个 Function 为何值马上就能更新
-* setState 为何要如此设计
-* setState 的最佳实践是什么
+* `setState` 是异步还是同步的
+* 在 `setTimeout` 方法中调用 `setState` 的值为何马上就能更新
+* `setState` 中传入一个 Function 为何值马上就能更新
+* `setState` 为何要如此设计
+* `setState` 的最佳实践是什么
 
 以下源码基于我们团队在用的 React 16.0.0 版本，目前最新的 React 16.4.0 版本的类名和文件结构均有很大变化，但设计思想应该还是差不多的，可供参考。
 
-### setState 的入口
+## setState 的入口
 
-setState 的最上层自然在 ReactBaseClasses 中。
+`setState` 的最上层自然在 `ReactBaseClasses` 中。
 
 ```javascript
 //ReactBaseClasses.js
@@ -70,7 +72,7 @@ getUpdateQueue: function() {
 },
 ```
 
-终于看到了具体 enqueSetState 方法的内容。
+终于看到了具体 `enqueSetState` 方法的内容。
 
 ```javascript
 //ReactUpdateQueue.js
@@ -108,7 +110,7 @@ function enqueueUpdate(internalInstance) {
 }
 ```
 
-而更新操作由 ReactUpdates 这个类负责。
+而更新操作由 `ReactUpdates` 这个类负责。
 
 ```javascript
 //ReactUpdates.js
@@ -125,14 +127,14 @@ function enqueueUpdate(component) {
 }
 ```
 
-而这个 isBatchingUpdates 的判断，就是代表是否在批量更新中。如果正在更新中，则整个组件放入 dirtyComponents 数组中，后面会讲到。这里这个 batchingStrategy，其实就是 ReactDefaultBatchingStrategy（外部注入的）。
+而这个 `isBatchingUpdates` 的判断，就是代表是否在批量更新中。如果正在更新中，则整个组件放入 dirtyComponents 数组中，后面会讲到。这里这个 batchingStrategy，其实就是 `ReactDefaultBatchingStrategy`（外部注入的）。
 
 ```javascript
 //ReactDOMStackInjection.js
 ReactUpdates.injection.injectBatchingStrategy(ReactDefaultBatchingStrategy);
 ```
 
-而这个类里的，则会让挂起更新状态，并调用 transaction 的 perform。
+而这个类里的，则会让挂起更新状态，并调用 transaction 的 `perform`。
 
 ```javascript
 //ReactDefaultBatchingStrategy.js
@@ -153,9 +155,9 @@ var ReactDefaultBatchingStrategy = {
 };
 ```
 
-### Transaction
+## Transaction
 
-这里简单解释下事务（Transaction）的概念，先看源码中对事务的一张解释图。
+这里简单解释下事务（`Transaction`）的概念，先看源码中对事务的一张解释图。
 
 ```javascript
  //Transaction.js
@@ -189,11 +191,11 @@ var ReactDefaultBatchingStrategy = {
 
 可以方便的在某个方法前后分别做一些事情，而且可以分 Wrapper 定义，一个 Wrapper 一对钩子。
 
-具体来说，可以在 Wrapper  里定义 initialize 和 close 方法，initialize 会在 anyMethod 执行前执行，close 会在执行后执行。
+具体来说，可以在 Wrapper  里定义 `initialize` 和 `close` 方法，`initialize` 会在 anyMethod 执行前执行，`close` 会在执行后执行。
 
-### 更新策略里的 Transaction
+## 更新策略里的 Transaction
 
-回到刚刚的 batchedUpdates 方法，里面那个 transaction 其实执行前都是空方法，而 callback 是外界传入的 enqueueUpdate 方法本身，也就是说，执行时会被 isBatchingUpdates 卡住进入加入 dirtyCompoments 中。之后就会执行 close 方法里面去改变 isBatchingUpdates 的值和执行 flushBatchedUpdates 方法。
+回到刚刚的 `batchedUpdates` 方法，里面那个 transaction 其实执行前都是空方法，而 callback 是外界传入的 `enqueueUpdate` 方法本身，也就是说，执行时会被 `isBatchingUpdates` 卡住进入加入 dirtyCompoments 中。之后就会执行 `close` 方法里面去改变 `isBatchingUpdates` 的值和执行 `flushBatchedUpdates` 方法。
 
 ```javascript
 //ReactDefaultBatchingStrategy.js
@@ -225,7 +227,7 @@ Object.assign(ReactDefaultBatchingStrategyTransaction.prototype, Transaction, {
 var transaction = new ReactDefaultBatchingStrategyTransaction();
 ```
 
-而这个 flushBatchedUpdates 方法，按照 dirtyComonents 里的数量，每次执行了一个 transaction。
+而这个 `flushBatchedUpdates` 方法，按照 dirtyComonents 里的数量，每次执行了一个 transaction。
 
 ```javascript
 //ReactUpdates.js
@@ -268,7 +270,7 @@ Object.assign(ReactUpdatesFlushTransaction.prototype, Transaction, {
 });
 ```
 
-所以真正更新方法应该在 runBatchedUpdates 中。
+所以真正更新方法应该在 `runBatchedUpdates` 中。
 
 ```javascript
 //ReactUpdates.js
@@ -292,7 +294,7 @@ function runBatchedUpdates(transaction) {
 }
 ```
 
-而 ReactReconciler 中的 performUpateIfNecessary 方法只是一个壳。
+而 ReactReconciler 中的 `performUpateIfNecessary` 方法只是一个壳。
 
 ```javascript
 performUpdateIfNecessary: function(
@@ -306,7 +308,7 @@ performUpdateIfNecessary: function(
  },
 ```
 
-而真正的方法在 ReactCompositeComponent 中，如果等待队列中有该更新的 state，那么就调用 updateComponent。
+而真正的方法在 `ReactCompositeComponent` 中，如果等待队列中有该更新的 state，那么就调用 `updateComponent`。
 
 ```javascript
 //ReactCompositeComponent.js
@@ -327,7 +329,7 @@ performUpdateIfNecessary: function(transaction) {
 },
 ```
 
-这个方法判断了做了一些判断，而我们也看到了 nextState 的值才是最后被更新给state的值。
+这个方法判断了做了一些判断，而我们也看到了 nextState 的值才是最后被更新给 state 的值。
 
 ```javascript
 //ReactCompositeComponent.js
@@ -424,11 +426,11 @@ _processPendingState: function(props, context) {
 },
 ```
 
-### 好像 setState 是同步的耶
+## 好像 setState 是同步的耶
 
-而如果按照这个流程看完，setState 应该是同步的呀？是哪里出了问题呢。
+而如果按照这个流程看完，`setState` 应该是同步的呀？是哪里出了问题呢。
 
-别急，还记得更新策略里面那个 Transaction 么。那里中间调用的 callback 是外层传入的，也就说有可能还有其它调用了 batchedUpdates 呢。那么也就是说，中间的 callback，并不止 setState 会引起。在代码里搜索后发现，果真还有几处调用了 batchedUpdates 方法。
+别急，还记得更新策略里面那个 `Transaction` 么。那里中间调用的 callback 是外层传入的，也就说有可能还有其它调用了 `batchedUpdates` 呢。那么也就是说，中间的 callback，并不止 `setState` 会引起。在代码里搜索后发现，果真还有几处调用了 `batchedUpdates` 方法。
 
 比如 ReactMount 的这两个方法
 
@@ -491,37 +493,37 @@ ReactGenericBatching.injection.injectStackBatchedUpdates(
 );
 ```
 
-所以比如在 componentDidMount 中直接调用时，ReactMount.js  中的 **_renderNewRootComponent**   方法已经调用了，也就是说，整个将 React 组件渲染到 DOM 中的过程就处于一个大的 Transaction 中，而其中的 callback 没有马上被执行，那么自然 state 没有被马上更新。
+所以比如在 `componentDidMount` 中直接调用时，ReactMount.js  中的 **`_renderNewRootComponent`**   方法已经调用了，也就是说，整个将 React 组件渲染到 DOM 中的过程就处于一个大的 `Transaction` 中，而其中的 callback 没有马上被执行，那么自然 state 没有被马上更新。
 
-### setState 为什么这么设计
+## setState 为什么这么设计
 
-在 React 中，state 代表 UI 的状态，也就是 UI 由 state 改变而改变，也就是UI=function（state）。笔者觉得，这体现了一种响应式的思想，而响应式与命令式的不同，在于命令式着重看如何命令的过程，而响应式看中数据变化如何输出。而 React 中对 Rerender 做出的努力，对渲染的优化，响应式的 setState 设计，其实也是其中搭配而不可少的一环。
+在 React 中，state 代表 UI 的状态，也就是 UI 由 state 改变而改变，也就是 UI=function（state）。笔者觉得，这体现了一种响应式的思想，而响应式与命令式的不同，在于命令式着重看如何命令的过程，而响应式看中数据变化如何输出。而 React 中对 Rerender 做出的努力，对渲染的优化，响应式的 `setState` 设计，其实也是其中搭配而不可少的一环。
 
-### 最后
+## 最后
 
 最前面的问题，相信每个人都有自己的答案，我这里给出我自己的理解。
 
-Q：setState 是异步还是同步的？
+Q：`setState` 是异步还是同步的？
 
 A：同步的，但有时候是异步的表现。
 
-Q：在 setTimeout 方法中调用 setState 的值为何马上就能更新？
+Q：在 `setTimeout` 方法中调用 `setState` 的值为何马上就能更新？
 
 A：因为本身就是同步的，也没有别的因素阻塞。
 
-Q：setState 中传入一个 Function 为何值马上就能更新？
+Q：`setState` 中传入一个 Function 为何值马上就能更新？
 
 A：源码中的策略。
 
-Q：setState 为何要如此设计？
+Q：`setState` 为何要如此设计？
 
 A：为了以响应式的方式改变 UI。
 
-Q：setState 的最佳实践是什么？
+Q：`setState` 的最佳实践是什么？
 
 A：以响应式的思路使用。
 
-#### 参考链接
+## 参考链接
 
 [React 源码剖析系列 － 解密 setState](https://zhuanlan.zhihu.com/p/20328570)
 

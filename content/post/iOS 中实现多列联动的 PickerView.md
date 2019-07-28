@@ -4,20 +4,22 @@ date: 2017-03-29T01:33:13+08:00
 draft: false
 ---
 
-去年年底写了一个自定义的 PickerView，[文章](https://nemocdz.github.io/post/ios%E4%B8%AD%E7%AE%80%E5%8D%95%E5%B0%81%E8%A3%85%E8%87%AA%E5%AE%9A%E4%B9%89pickerview/)在这里。当时对 Block 和各种复用思想还理解很浅薄，只是单纯的实现了一个单列数据的 Picker，前几天还看到评论有人给我提了些建议，便花了一天时间做了些升级，做了多列联动的实现。多列联动的 Picker 很常见，比如用在地址选择，如省-市-区中。网上搜索的例子要不是只写死指定的列数，要不然就是指定数据格式严格而复杂。我的强迫症又犯了，要写，就写一个，简单而且，能无限列联动的。
+[TOC]
+
+去年年底写了一个自定义的 PickerView，[文章](https://nemocdz.github.io/post/ios%E4%B8%AD%E7%AE%80%E5%8D%95%E5%B0%81%E8%A3%85%E8%87%AA%E5%AE%9A%E4%B9%89pickerview/) 在这里。当时对 Block 和各种复用思想还理解很浅薄，只是单纯的实现了一个单列数据的 Picker，前几天还看到评论有人给我提了些建议，便花了一天时间做了些升级，做了多列联动的实现。多列联动的 Picker 很常见，比如用在地址选择，如省-市-区中。网上搜索的例子要不是只写死指定的列数，要不然就是指定数据格式严格而复杂。我的强迫症又犯了，要写，就写一个，简单而且，能无限列联动的。
 
 <!--more-->
 样子如下：
 
 ![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1fe330ca1zjg30ca0m8wil.gif)
 
-### 类比而来的实现思路
+## 类比而来的实现思路
 
 首先对于数据联动，也就是，前面一列的所选择数据决定后面一列拥有的所有数据。这个模型马上让我联想到了生活中一个例子-文件管理器。列之间数据之间的关系，其实就像一颗文件目录结构树。后面列的数据是前面数据的叶子节点。
 
 ![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcgy1fi1a6r35ztj30m60e6wgr.jpg)
 
-而对于文件的目录结构的获取，由于之前在公司开发过日志模块的相关组件，还残存着记忆。主要思路就是遍历+递归。那么构建数据结构时，就很清晰了。新建一个 NSObject 的子类 CDZPickerComponetObject，那么这个 Model 需要有些啥呢，就如文件夹一般，需要名字，用于显示在 Picker 上。还需要一个可以存放自身的数组，存放自己“文件夹”里的“文件夹”。
+而对于文件的目录结构的获取，由于之前在公司开发过日志模块的相关组件，还残存着记忆。主要思路就是遍历+递归。那么构建数据结构时，就很清晰了。新建一个 [NSObject] 的子类 CDZPickerComponetObject，那么这个 Model 需要有些啥呢，就如文件夹一般，需要名字，用于显示在 Picker 上。还需要一个可以存放自身的数组，存放自己“文件夹”里的“文件夹”。
 
 ```objective-c
 @property (nonatomic, strong) NSMutableArray<CDZPickerComponentObject *> *subArray;
@@ -38,9 +40,9 @@ draft: false
     guangzhou.subArray = [NSMutableArray arrayWithObject:haizhu];
 ```
 
-### 实现Picker的几个关键方法
+## 实现 Picker 的几个关键方法
 
-在上篇[文章](http://www.jianshu.com/p/bf7f304ee308)里也提过，UIPickerView 主要是实现其 Delegate 和 DataSource 的几个方法。
+在上篇 [文章](https://nemocdz.github.io/post/ios%E4%B8%AD%E7%AE%80%E5%8D%95%E5%B0%81%E8%A3%85%E8%87%AA%E5%AE%9A%E4%B9%89pickerview/) 里也提过，[UIPickerView] 主要是实现其 Delegate 和 DataSource 的几个方法。
 
 首先实现最简单的一个 `- (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView`
 
@@ -126,7 +128,7 @@ for (NSInteger index = 0; index < _numberOfComponents; index++) {
 }
 ```
 
-### 多行不联动怎么办
+## 实现多行不联动
 
 那就更简单了，传入一个二维数组。新建一个属性 `@property (nonatomic, strong) NSArray<NSArray <NSString*> *> *stringArrays;` 然后其它方法，`- (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView` 的返回值是字符串数组的个数，`- (NSInteger)pickerView:(UIPickerView *)pickerView numberOfRowsInComponent:(NSInteger)component` 是数组里第 componet 个数组的个数。`- (UIView *)pickerView:(UIPickerView *)pickerView viewForRow:(NSInteger)row forComponent:(NSInteger)component reusingView:(UIView *)view` 里很简单
 
@@ -151,7 +153,7 @@ for (NSInteger index = 0; index < _numberOfComponents; index++) {
 
 单行的也很简单，转换成一行的去思考就可以了。
 
-### 如何使用呢？
+## 使用方法
 
 在项目中导入 CDZPicker，文件只有四个。或者 Podfile 加上 pod 'CDZPicker'  然后 Cocoapods 安装。导入 import 'CDZPicker.h'
 
@@ -222,3 +224,4 @@ sichuan.subArray = [NSMutableArray arrayWithObjects:chengdu,leshan, nil];
 
 所有源码和 [Demo](https://github.com/Nemocdz/CDZPicker)
 如果您觉得有帮助,不妨给个 star 鼓励一下,欢迎关注&交流
+

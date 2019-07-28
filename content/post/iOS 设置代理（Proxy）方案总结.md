@@ -4,19 +4,21 @@ date: 2018-09-26T02:16:13+08:00
 draft: false
 ---
 
+[TOC]
+
 最近因为项目需要，需要在打开某个网址时设置 HTTP 代理。所以做了相关的技术方案调研，并总结下来。
 
 在 WebView 设置 Proxy 的方式，就是对请求进行拦截并重新处理。还有一种全局的实现方案，使用 iOS 9 以后才有的 NetworkExtension，但是这种方案会在用户看来像是个微皮恩的 App，不友好且太重了。
 
 <!--more-->
 
-### 使用 URLProtocol
+## 使用 URLProtocol
 
-#### 1. 自定义 URLProtocol
+### 1. 自定义 URLProtocol
 
-URLProtocol 是拦截可以拦截网络请求的抽象类，实际使用时需要自定义其子类使用。
+`URLProtocol` 是拦截可以拦截网络请求的抽象类，实际使用时需要自定义其子类使用。
 
-使用时，需要将子类 URLProtocol 的类型进行注册。
+使用时，需要将子类 `URLProtocol` 的类型进行注册。
 
 ```swift
 static var isRegistered = false
@@ -94,7 +96,7 @@ override func stopLoading() {
 }
 ```
 
-同时，上层调用者对拦截应该是无感知的。当这个网络请求被 URLProtocol 拦截，需要保证上层实现的网络相关回调或 block 都能被调用。解决这个问题，苹果定义了  NSURLProtocolClient 协议，协议方法覆盖了网络请求完整的生命周期。在拦截之后重发的请求的各阶段适时，完整地调用了协议中的方法，上层调用者的回调或者 block 都会在正确的时机被执行。
+同时，上层调用者对拦截应该是无感知的。当这个网络请求被 `URLProtocol` 拦截，需要保证上层实现的网络相关回调或 block 都能被调用。解决这个问题，苹果定义了 `NSURLProtocolClient` 协议，协议方法覆盖了网络请求完整的生命周期。在拦截之后重发的请求的各阶段适时，完整地调用了协议中的方法，上层调用者的回调或者 block 都会在正确的时机被执行。
 
 ```swift
 extension HttpProxyProtocol: URLSessionDataDelegate{
@@ -122,7 +124,7 @@ extension HttpProxyProtocol: URLSessionTaskDelegate{
 }
 ```
 
-**需要特别注意的是**，在 UIWebView 中使用会出现 JS、CSS、Image 重定向后无法访问的问题。解决方法是在重定向方法中添加如下代码：
+**需要特别注意的是**，在 `UIWebView` 中使用会出现 JS、CSS、Image 重定向后无法访问的问题。解决方法是在重定向方法中添加如下代码：
 
 ```swift
 func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
@@ -135,14 +137,14 @@ func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedi
     }
 ```
 
-到此完整的 URLProtocol 定义完了。但是里面有一点不好的地方是，每次发送一个请求时就会新建一个 URLSession，非常低效。苹果也不推荐这种做法，而且某些情况下由于请求未完全发送完还有可能造成内存泄露等问题。因此，我们需要共享一个 Session，并仅在代理的 Host 或者 Port 发生改变时，才重新生成新的实例。笔者模仿 iOS 上网络框架[Alamofire](https://github.com/Alamofire/Alamofire/)的做法，简单写了一个 SessionManager 进行管理。
+到此完整的 `URLProtocol` 定义完了。但是里面有一点不好的地方是，每次发送一个请求时就会新建一个 `URLSession`，非常低效。苹果也不推荐这种做法，而且某些情况下由于请求未完全发送完还有可能造成内存泄露等问题。因此，我们需要共享一个 Session，并仅在代理的 Host 或者 Port 发生改变时，才重新生成新的实例。笔者模仿 iOS 上网络框架 [Alamofire](https://github.com/Alamofire/Alamofire/) 的做法，简单写了一个 SessionManager 进行管理。
 
-#### 2. 自定义 URLSessionManager
+### 2. 自定义 URLSessionManager
 
 主要分两个类
 
-* ProxySessionManager，负责持有 URLSession，对 Session 是否需要重新生成或者共享进行管理
-* ProxySessionDelegate，和 URLSession 一一对应。将 URLSession 的 Delegate 分发到对应的 Task 的 Delegate，维护 Task 的对应 Delegate
+* ProxySessionManager：负责持有 `URLSession`，对 Session 是否需要重新生成或者共享进行管理
+* ProxySessionDelegate：和 `URLSession` 一一对应。将 `URLSessio` 的 Delegate 分发到对应的 Task 的 Delegate，维护 Task 的对应 Delegate
 
 ProxySessionManager 主要就是对外提供接口，对外层隐藏细节，将 Delegate 和 Task 生成配置好。
 
@@ -175,7 +177,7 @@ class ProxySessionManager: NSObject {
 }
 ```
 
-而对 Session 的 connectionProxyDictionary 的设置的 Key，没有 HTTPS 的。查看 CFNetwork 里的常量定义，发现有 `kCFNetworkProxiesHTTPSEnable`，但是在iOS 上被标记为不可用，只可以在 MacOS 上使用，那么我们其实可以直接取这个常量的值进行设置，下面总结了相关的常量里的对应的值。
+而对 Session 的 connectionProxyDictionary 的设置的 Key，没有 HTTPS 的。查看 CFNetwork 里的常量定义，发现有 `kCFNetworkProxiesHTTPSEnable`，但是在 iOS 上被标记为不可用，只可以在 MacOS 上使用，那么我们其实可以直接取这个常量的值进行设置，下面总结了相关的常量里的对应的值。
 
 | Raw值           | CFNetwork/CFProxySupport.h     | CFNetwork/CFHTTPStream.h CFNetwork/CFSocketStream.h |
 | --------------- | ------------------------------ | --------------------------------------------------- |
@@ -301,11 +303,11 @@ extension ProxySessionDelegate: URLSessionTaskDelegate{
 }
 ```
 
-这样，只要调用 ProxySessionManager 或者直接使用 Alamofire 进行网络请求，就可以做到 URLSession 尽量少创建了。苹果官方也有一个[SampleProject](https://developer.apple.com/library/archive/samplecode/CustomHTTPProtocol/Introduction/Intro.html)讲自定义 URLProtocol，做法也是用类似用一个单例进行管理。
+这样，只要调用 ProxySessionManager 或者直接使用 Alamofire 进行网络请求，就可以做到 `URLSession` 尽量少创建了。苹果官方也有一个 [SampleProject](https://developer.apple.com/library/archive/samplecode/CustomHTTPProtocol/Introduction/Intro.html) 讲自定义 URLProtocol，做法也是用类似用一个单例进行管理。
 
-#### 3. WKWebView 的特别处理
+### 3. WKWebView 的特别处理
 
-和 UIWebView 不一样，WKWebView 中的 http&https 的 Scheme 默认不走 URLPrococol。需要让 WKWebView 支持 NSURLProtocol 的话，需要调用苹果私用方法，让 WKWebview 放行 http&https 的 Scheme。
+和 `UIWebView` 不一样，`WKWebView` 中的 http&https 的 Scheme 默认不走 URLPrococol。需要让 `WKWebView` 支持 `NSURLProtocol` 的话，需要调用苹果私用方法，让 `WKWebview` 放行 http&https 的 Scheme。
 
 通过 Webkit 的源码发现，需要调用的私有方法如下：
 
@@ -326,7 +328,7 @@ if ([(id)cls respondsToSelector:sel]) {
 }
 ```
 
-其中需要绕过审核检查主要是类名 WKBrowsingContextController，除了可以对字符串进行加密或者拆分外，由于在 iOS 8.4 以上，可使用 WKWebview 的私有方法 browsingContextController 取到该类型的实例。
+其中需要绕过审核检查主要是类名 `WKBrowsingContextController`，除了可以对字符串进行加密或者拆分外，由于在 iOS 8.4 以上，可使用 WKWebview 的私有方法 browsingContextController 取到该类型的实例。
 
 ```objective-c
 Class cls = [[[WKWebView new] valueForKey:@"browsingContextController"] class];
@@ -361,9 +363,9 @@ let _ = cls.perform(sel, with: "https")
 
   * 对 ATS 支持不足
 
-### 使用 WKWebURLSchemeHandler（iOS 12.2 该方法已失效）
+## 使用 WKWebURLSchemeHandler（iOS 12.2 该方法已失效）
 
-iOS 11 以上，苹果为 WKWebView 增加了 WKURLSchemeHandler 协议，可以为自定义的 Scheme 增加遵循 WKURLSchemeHandler 协议的处理。其中可以在 start 和 stop的时机增加自己的处理。
+iOS 11 以上，苹果为 `WKWebView` 增加了 `WKURLSchemeHandler` 协议，可以为自定义的 Scheme 增加遵循 `WKURLSchemeHandler` 协议的处理。其中可以在 start 和 stop 的时机增加自己的处理。
 
 遵循协议中的两个方法
 
@@ -402,16 +404,16 @@ func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
 }
 ```
 
-当然这里 URLSession 的处理和 URLProtocol 一样，可以进行复用处理。
+当然这里 `URLSession` 的处理和 `URLProtocol` 一样，可以进行复用处理。
 
-然后生成 WKWebviewConfiguration，并使用官方 API 将 handler 设置进去。
+然后生成 `WKWebviewConfiguration`，并使用官方 API 将 handler 设置进去。
 
 ```swift
 let config = WKWebViewConfiguration()
 config.setURLSchemeHandler(HttpProxyHandler(), forURLScheme: "http")//抛出异常
 ```
 
-但因为苹果的 setURLSchemeHandler 只能对自定义的 Scheme 进行设置，所以像 http 和 https 这种 Scheme，已经默认处理了，不能调用这个 API，需要用 KVC 取值进行设置（iOS 12.2 上该方法已经失效，不存在此属性）。
+但因为苹果的 `setURLSchemeHandler` 只能对自定义的 Scheme 进行设置，所以像 http 和 https 这种 Scheme，已经默认处理了，不能调用这个 API，需要用 KVC 取值进行设置（iOS 12.2 上该方法已经失效，不存在此属性）。
 
 ```swift
 extension WKWebViewConfiguration{
@@ -428,7 +430,7 @@ extension WKWebViewConfiguration{
 }
 ```
 
-然后给 WKWebview 设置就能使用了。
+然后给 `WKWebview` 设置就能使用了。
 
 优点:
 
@@ -440,7 +442,7 @@ extension WKWebViewConfiguration{
 * 仅支持 iOS 11 以上
 * 官方不支持非自定义 Scheme，非正规设置方法可能出现其他问题
 
-### 使用 NetworkExtension
+## 使用 NetworkExtension
 
 使用 NetworkExtension，需要开发者额外申请权限（证书）。
 
@@ -459,11 +461,11 @@ extension WKWebViewConfiguration{
 * 仅支持 iOS 9 以上（iOS 8 上仅支持系统自带的 IPSec 和 IKEv2 协议的 VPN）
 * 原生接口实现复杂，第三方库 NEKit 坑不知道有多少
 
-### 最后
+## 最后
 
 总结了相关代码在 [Demo](https://github.com/Nemocdz/iOSHttpProxyDemo) 里，可以直接使用 HttpProxyProtocol，HttpProxyHandler，HttpProxySessionManager。
 
-### Reference
+## 参考链接
 
 * [iOS App 通过代理服务器访问网络](https://www.jianshu.com/p/4012c8a4bee9)
 

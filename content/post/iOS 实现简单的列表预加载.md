@@ -4,11 +4,13 @@ date: 2019-02-07T17:17:13+08:00
 draft: false
 ---
 
+[TOC]
+
 在大部分 App 中，在有 feeds 流之类列表的地方，由于后端数据一般采用分页加载，为了用户体验需要做预加载。最简单的加载方式，就是当列表显示的内容达到一定的数量时候，自动请求下一个分页。
 
 <!--more-->
 
-### 加载策略
+## 加载策略
 
 而这其实就是根据总行数，列表总高度，列表当前偏移值这三个数字决定是否要加载的关系式 fx。这里判断加载的策略，是需要自定义的，所以可以定义这样一个 Protocol。
 
@@ -21,7 +23,7 @@ protocol ListPrefetcherStrategy {
 
 下面给出几种简单的加载策略。
 
-#### 阈值策略
+### 阈值策略
 
 设定一个阈值，比如 70%，显示内容达到阈值时进行加载。这种比较时候每一页的数量一致的情况。
 
@@ -38,7 +40,7 @@ let needRowsCount = perPageCount * (Double(currentPageIndex) + threshold)
 let actalThreshold = needRowsCount / Double(totalRowsCount)
 ```
 
-这里需要记录当前的页数，笔者这里用了一个比较 trick 的做法，当行数增长时，则认为页数 +1，行数减少时，则认为页数归 0，适用于下拉刷新整个列表清空的情况。可以用属性观察 willSet 来改变页数。
+这里需要记录当前的页数，笔者这里用了一个比较 trick 的做法，当行数增长时，则认为页数 +1，行数减少时，则认为页数归 0，适用于下拉刷新整个列表清空的情况。可以用属性观察 `willSet` 来改变页数。
 
 ```swift
 struct ThresholdStrategy: ListPrefetcherStrategy{
@@ -75,7 +77,7 @@ struct ThresholdStrategy: ListPrefetcherStrategy{
 }
 ```
 
-#### 剩余策略
+### 剩余策略
 
 也可以设定当列表剩余未展示行数即将少于某个值时，进行加载。这种适合每次分页数量不一定一致的情况。
 
@@ -102,7 +104,7 @@ struct RemainStrategy: ListPrefetcherStrategy{
 }
 ```
 
-#### 除法策略
+### 除法策略
 
 还可以自己定义除数和余数，当达到余数时，进行加载。当然还要考虑一下实际余数比指定余数小的情况，这里笔者简单的往前面偏移一个除数的量进行判断。
 
@@ -131,7 +133,7 @@ struct OffsetStrategy: ListPrefetcherStrategy {
 }
 ```
 
-### 预加载组件
+## 预加载组件
 
 组件需要的信息有，scrollView，总行数，以及加载时候的通知外界。
 
@@ -186,7 +188,7 @@ class ListPrefetcher:NSObject{
 
 这样外界使用起来只需要提供策略和 scrollView，实现 delegate 的方法，然后在需要的时候(比如 `viewDidAppear` & `viewDidDisAppear`) start 和 stop，就可以自动完成预加载的工作了。
 
-### 最后
+## 最后
 
 完整的 [Demo](https://github.com/Nemocdz/ListPrefetcher)，也可以自定义不同的策略实现。
 
