@@ -4,8 +4,9 @@ title = "Nemocdz's Blog"
 theme = "hugo-nuo"
 
 enableRobotsTXT = true
-pygmentsuseclasses = true
-PygmentsCodeFences = true
+pygmentsStyle = "dracula"
+pygmentsCodeFences = true
+pygmentsCodefencesGuessSyntax = true
 canonifyurls = true
 
 publishDir = "public"
@@ -18,7 +19,7 @@ disqusShortname = "https-nemocdz-github-io-my-blog"
 #googleAnalytics = "UA-XXXXXXXX-X"
 
 # Copyright of your post
-copyright = "© 2018 Nemocdz"
+copyright = "© Nemocdz. "
 
 # Initial site menu, you can extend menu with content.
 [[menu.main]]
@@ -34,9 +35,9 @@ copyright = "© 2018 Nemocdz"
 # Add your own params here
 [params]
   author = "Nemocdz"
-  avatar = "/img/avatar.png"
+  avatar = "/images/avatar.png"
   seotitle = "Nemocdz's Blog"
-  subtitle = "iOS&Android Dev"
+  subtitle = "iOS Dev"
   description = "Hugo is one of the most popular open-source static site generators. With its amazing speed and flexibility, Hugo makes building websites fun again."
   paginate = 6
 
@@ -46,7 +47,7 @@ copyright = "© 2018 Nemocdz"
   twitter = "Nemocdz"
   #linkedin = "linkedin_username"
   weibo = "Nemocdz"
-  wechat= "/img/qrcode.jpg" # Replace with your wechat qrcode image
+  wechat= "/images/qrcode.jpg" # Replace with your wechat qrcode image
   #facebook = "Nemocdz"
   # google = "googlplus_id_number"
   instagram = "Nemocdz"

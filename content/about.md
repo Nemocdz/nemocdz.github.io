@@ -7,11 +7,11 @@ weight: 20
 comments: false
 ---
 
-iOS 会一点，Android & ReactNative & 小程序会一点点。
+iOS 会一点，Android&ReactNative&小程序会一点点。
 
-熟悉 C、C++、C#、Objective-C、Swift、Java、Kotlin、JavaScript、TypeScript、Python 的 Hello Word 编写。
+熟悉 C、C++、C#、Objective-C、Swift、Java、Kotlin、JavaScript、TypeScript、Python 的 Hello World 编写。
 
-目前最喜欢的语言是 Swift，[Swift GG 翻译组](https://swift.gg/)成员之一。
+目前最喜欢的语言是 Swift，[Swift GG 翻译组](https://swift.gg/) 成员之一。
 
 目前就职于腾讯，算个业余摄影师。
 
