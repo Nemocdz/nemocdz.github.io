@@ -26,7 +26,7 @@ copyright = "© Nemocdz. "
   name = "首页"
   weight = 10
   identifier = "home"
-  url = "/"
+  url = "/post"
 
 [sitemap]
   changefreq = "weekly"
