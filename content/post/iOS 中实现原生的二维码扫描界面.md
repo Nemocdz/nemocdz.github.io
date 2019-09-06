@@ -4,8 +4,6 @@ date: 2017-04-21T18:49:13+08:00
 draft: false
 ---
 
-[TOC]
-
 二维码扫描是很多应用都会实现的功能，比较著名的第三方开源库是 Google 出品的 [ZXing](https://github.com/zxing/zxing)，其的 OC 的移植版本是 [ZXingObjc](https://github.com/TheLevelUp/ZXingObjC)。但是从 iOS 7 开始，苹果就加入了原生 API 的相机二维码扫描功能，而在 iOS 8 中也加入了原生的从图片中识别二维码的功能，最近刚好接到一个需求开发一个二维码扫描的界面，把过程记录下来。
 
 <!--more-->

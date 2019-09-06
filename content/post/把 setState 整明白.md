@@ -4,8 +4,6 @@ date: 2018-08-06T11:17:00+08:00
 draft: false
 ---
 
-[TOC]
-
 加入新团队后，团队项目使用了 React Native。刚开始接触 React Native，除了学习React Native 的使用，更要了解 React.js 这个框架，才能更好的使用。而 React 框架中，笔者一开始就感觉奇妙的，就是这个看似同步，表现却不一定是同步的 `setState` 方法。看了网上一些文章，结论似乎都是从某几篇博客相互借鉴的结论，但里面笔者还是觉得有一些不太明白的地方，幸亏 [React.js 源码](https://github.com/facebook/react) 是开源的。顺着源码看下去，一些困惑的问题终于有些眉目。
 
 <!--more-->

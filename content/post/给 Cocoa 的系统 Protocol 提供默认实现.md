@@ -4,8 +4,6 @@ date: 2019-02-06T21:58:13+08:00
 draft: false
 ---
 
-[TOC]
-
 使用 Swift 时，如果是自定义的 Protocol，可以通过 Extension 来提供部分方法的默认实现，但系统原有的 Protocol 却不行，大概是因为系统的 Protocol 是 Objective-C 实现的缘故。
 
 <!--more-->

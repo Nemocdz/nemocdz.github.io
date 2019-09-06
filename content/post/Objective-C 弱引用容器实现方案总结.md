@@ -4,8 +4,6 @@ date: 2017-07-23T04:55:00+08:00
 draft: false
 ---
 
-[TOC]
-
 在 OC 中 Foundation 框架中的常用容器类（`NSSet`，`NSDictionary`，`NSArray`）及其可变子类在加入元素时，均会对元素进行强引用。有的时候（比如持有多个 Delegate 对象时），希望有对应的弱引用容器使用。
 
 <!--more-->

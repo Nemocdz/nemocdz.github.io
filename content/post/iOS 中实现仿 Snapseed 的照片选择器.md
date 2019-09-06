@@ -4,8 +4,6 @@ date: 2016-12-04T01:55:13+08:00
 draft: false
 ---
 
-[TOC]
-
 ImagePickerController（图片选择器）是 iOS 开发中一个很常用的 UI 控件。作为摄影爱好者，而 Google 出品的摄影后期 App，Snapseed 中那个图片选择器，好看又实用，便尝试着仿写了一个。
 
 <!--more-->

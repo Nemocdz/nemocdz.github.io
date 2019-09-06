@@ -4,8 +4,6 @@ date: 2017-07-13T03:02:13+08:00
 draft: false
 ---
 
-[TOC]
-
 ## CALayer
 
 `UIView` = 绘制 + 响应触摸事件

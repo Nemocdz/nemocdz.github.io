@@ -4,8 +4,6 @@ date: 2017-08-16T03:31:13+08:00
 draft: false
 ---
 
-[TOC]
-
 最近重读了 AFNetworking 源码，发现很多以前读不懂，也不知道为啥这么写的代码慢慢读懂了。过程中被 AFNetworking 作者的对细节，舒服，整洁的追求所折服。把一些个人觉得写的漂亮的用法总结下来，本文不在于探讨 AFNetworking 源码的具体业余实现，尽量从代码本身和设计角度进行总结（源码解析推荐 [AFNetworking 到底做了什么？](http://www.jianshu.com/p/856f0e26279d) 这篇文章）。
 
 <!--more-->

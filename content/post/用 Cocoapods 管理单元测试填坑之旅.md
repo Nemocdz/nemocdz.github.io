@@ -4,8 +4,6 @@ date: 2017-04-13T03:02:13+08:00
 draft: false
 ---
 
-[TOC]
-
 Cocoapods 1.3.0 版本之后官方已经支持用 pod 集成单元测试，详情看 [官方指南](https://guides.cocoapods.org/using/test-specs.html)，此篇文章只针对当时 1.0.0 版本下的情况，仅做保存记录。**
 
 <!--more-->
