@@ -88,7 +88,7 @@ textView.attributedText = text.attributedString
 有以下特性：
 
 * 类型安全，所有支持的 `NSAttributedString.Key` 均有类型检查
-* 支持多平台平台，iOS/macOS
+* 支持多平台，iOS/macOS
 * 支持大部分常用 `NSAttributedString.Key`，暂时没有支持的提供接口构建
 * 支持常用的运算符，如 `+` 、`+=`，以及与其他类型 `String`、`NSAttributedString` 的运算
 * 支持插入图片
