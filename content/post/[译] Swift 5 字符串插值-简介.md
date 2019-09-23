@@ -131,4 +131,4 @@ See \(issue: "bob") where \(username: "alisoftware") explains the steps to repro
 
 带来新的字符串插值设计的 [Brent Royal-Gordon](https://github.com/brentdax) 和 [Michael Ilseman](https://github.com/milseman)，提供了更多例子在这个 [要点列表](https://gist.github.com/brentdax/0b46ce25b7da1049e61b4669352094b6) 中。
 
-我个人尝试了一下支持 `NSAttributedString` 的实现，并想 [在专门的一篇文章里分享它的初步实现](http://alisoftware.github.io/swift/2018/12/16/swift5-stringinterpolation-part2/)，因为我发现它非常优雅。我们下一篇文章再见！
+我个人尝试了一下支持 `NSAttributedString` 的实现，并想 [在专门的一篇文章里分享它的初步实现](https://nemocdz.github.io/post/%E8%AF%91-swift-5-%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8F%92%E5%80%BC-attributedstrings)，因为我发现它非常优雅。我们下一篇文章再见！
