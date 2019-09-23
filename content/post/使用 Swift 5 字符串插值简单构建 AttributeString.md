@@ -103,8 +103,9 @@ textView.attributedText = text.attributedString
 
 ## 参考链接
 
-[[译] Swift 5 字符串插值-简介](https://nemocdz.github.io/post/%E8%AF%91-swift-5-%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8F%92%E5%80%BC-%E7%AE%80%E4%BB%8B)
+[[译] Swift 5 字符串插值-简介](https://nemocdz.github.io/post/译-swift-5-字符串插值-简介/)
 
-[[译] Swift 5 字符串插值-AttributedStrings](https://nemocdz.github.io/post/%E8%AF%91-swift-5-%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8F%92%E5%80%BC-attributedstrings)
+[[译] Swift 5 字符串插值-AttributedStrings](https://nemocdz.github.io/post/译-swift-5-字符串插值-attributedstrings/)
 
 [Fix `ExpressibleByStringInterpolation`](https://github.com/apple/swift-evolution/blob/master/proposals/0228-fix-expressiblebystringinterpolation.md)
+

@@ -11,7 +11,7 @@ draft: false
 > 
 > 原文日期：2018-12-16
 
-我们已经在 [前文](https://nemocdz.github.io/post/%E8%AF%91-swift-5-%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%8F%92%E5%80%BC-%E7%AE%80%E4%BB%8B/) 里介绍了 Swift 5 全新的 StringInterpolation 设计。在这第二部分中，我会着眼于 `ExpressibleByStringInterpolation` 其中一种应用，让 `NSAttributedString` 变得更优雅。
+我们已经在 [前文](https://nemocdz.github.io/post/译-swift-5-字符串插值-简介/) 里介绍了 Swift 5 全新的 StringInterpolation 设计。在这第二部分中，我会着眼于 `ExpressibleByStringInterpolation` 其中一种应用，让 `NSAttributedString` 变得更优雅。
 
  <!--more-->
 
