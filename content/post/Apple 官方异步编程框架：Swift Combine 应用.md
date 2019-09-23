@@ -8,7 +8,7 @@ draft: false
 
 ## 引言
 
-Combine 是 WWDC2019 推出的异步编程框架，在上篇[文章](https://xiaozhuanlan.com/topic/9683417052)中，介绍了 Combine 的基本概念。在这篇文章中，着重介绍一些 Combine 的实际应用。
+Combine 是 WWDC2019 推出的异步编程框架，在上篇 [文章](https://nemocdz.github.io/post/apple-官方异步编程框架swift-combine-简介/) 中，介绍了 Combine 的基本概念。在这篇文章中，着重介绍一些 Combine 的实际应用。
 
 <!--more-->
 
@@ -532,7 +532,7 @@ Combine 清晰，易用，还有着苹果爸爸承诺对 Cocoa 框架 buff 加�
 
 ## 延伸阅读
 
-[Apple 官方异步编程框架：Swift Combine 简介](https://xiaozhuanlan.com/topic/9683417052)
+[Apple 官方异步编程框架：Swift Combine 简介](https://nemocdz.github.io/post/apple-官方异步编程框架swift-combine-简介/)
 
 [Combine 的非官方实现](https://github.com/broadwaylamb/OpenCombine)
 

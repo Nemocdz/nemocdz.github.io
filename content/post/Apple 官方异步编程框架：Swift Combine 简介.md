@@ -296,8 +296,9 @@ Combine 作为官方出品的响应式框架，无疑是令人惊喜的。整个
 
 ## 延伸阅读
 
-[Apple 官方异步编程框架：Swift Combine 应用](https://xiaozhuanlan.com/topic/7956203481)
+[Apple 官方异步编程框架：Swift Combine 应用](https://nemocdz.github.io/post/apple-官方异步编程框架swift-combine-应用/)
 
 [RXSwift 和 Combine 对应关系速查表](https://github.com/freak4pc/rxswift-to-combine-cheatsheet)
 
 [WWDC 19 专栏文章目录](https://xiaozhuanlan.com/topic/8362954017)
+
