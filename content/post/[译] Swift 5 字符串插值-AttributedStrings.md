@@ -39,7 +39,7 @@ let str: AttrString = """
 
 这个 `NSAttributedString` 如果在一个 `UILabel` 或者 `NSTextView` 中渲染，结果是这个样子的：
 
-![image](http://alisoftware.github.io/assets/StringInterpolation-AttrString.png)
+![image](https://alisoftware.github.io/assets/StringInterpolation-AttrString.png)
 
 ☝️ 是的，上面的文字和图片……真的**只**是一个 `NSAttributedString`(而不是一个复杂的视图布局或者其他)！ 🤯
 
