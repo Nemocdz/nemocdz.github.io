@@ -1,6 +1,11 @@
 ---
 title: "把 setState 整明白"
 date: 2018-08-06T11:17:00+08:00
+keywords:
+- React
+- React Native
+- setState
+- RN
 draft: false
 ---
 

@@ -1,5 +1,13 @@
 ---
 title: "Why is MetaClass in Objective-C？"
+keywords:
+- Objective-C
+- MetaClass
+- OC
+- SmallTalk
+- 消息传递
+- Runtime
+- 面向对象
 date: 2017-09-15T01:40:00+08:00
 draft: false
 ---

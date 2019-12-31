@@ -1,5 +1,10 @@
 ---
 title: "iOS 原生二维码界面开发的一些注意点"
+keywords:
+- 二维码
+- QRCode
+- 扫一扫
+- iOS
 date: 2017-05-14T01:33:13+08:00
 draft: false
 ---

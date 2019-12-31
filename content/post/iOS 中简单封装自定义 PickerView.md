@@ -1,5 +1,8 @@
 ---
 title: "iOS 中简单封装自定义 PickerView"
+keywords:
+- UIPickerView
+- iOS
 date: 2016-11-19T02:28:13+08:00
 draft: false
 ---

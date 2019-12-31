@@ -1,5 +1,10 @@
 ---
 title: "iOS 中实现原生的二维码扫描界面"
+keywords:
+- 二维码
+- QRCode
+- 扫一扫
+- iOS
 date: 2017-04-21T18:49:13+08:00
 draft: false
 ---

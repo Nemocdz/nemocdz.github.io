@@ -1,5 +1,11 @@
 ---
 title: "iOS 10 通知框架 UserNotifications 学习及兼容笔记"
+keywords:
+- WWDC2016
+- WWDC16
+- UserNotifications
+- iOS10
+- 通知
 date: 2017-07-28T18:18:13+08:00
 draft: false
 ---

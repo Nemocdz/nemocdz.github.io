@@ -1,5 +1,10 @@
 ---
 title: "Cocoa 多线程总结"
+keyworks:
+- 多线程
+- iOS
+- GCD
+- NSOperationQueue
 date: 2017-06-28T11:31:02+08:00
 draft: false
 ---

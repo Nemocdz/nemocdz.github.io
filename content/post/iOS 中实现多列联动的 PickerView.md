@@ -1,5 +1,8 @@
 ---
 title: "iOS 中实现多列联动的 PickerView"
+keywords:
+- UIPickerView
+- iOS
 date: 2017-03-29T01:33:13+08:00
 draft: false
 ---

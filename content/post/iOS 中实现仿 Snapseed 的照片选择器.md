@@ -1,5 +1,9 @@
 ---
 title: "iOS 中实现仿 Snapseed 的照片选择器"
+keywords:
+- Snapseed
+- image picker
+- iOS
 date: 2016-12-04T01:55:13+08:00
 draft: false
 ---

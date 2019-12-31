@@ -1,5 +1,11 @@
 ---
 title: "再谈 Objective-C 弱引用容器的实现-关联对象实现 weak"
+keywords:
+- Objective-C
+- OC
+- weak
+- 弱引用
+- 容器
 date: 2017-09-02T03:36:00+08:00
 draft: false
 ---

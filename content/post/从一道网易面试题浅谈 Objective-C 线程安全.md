@@ -1,5 +1,11 @@
 ---
 title: "从一道网易面试题浅谈 Objective-C 线程安全"
+keywords:
+- 线程安全
+- 多线程
+- OC
+- Objective-C
+- iOS
 date: 2017-08-25T02:46:12+08:00
 draft: false
 ---

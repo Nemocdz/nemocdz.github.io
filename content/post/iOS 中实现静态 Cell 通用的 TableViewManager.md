@@ -1,5 +1,8 @@
 ---
 title: "iOS 中实现静态 Cell 通用的 TableViewManager"
+keywords:
+- UITableView
+- UITableViewCell 
 date: 2017-05-14T21:36:13+08:00
 draft: false
 ---

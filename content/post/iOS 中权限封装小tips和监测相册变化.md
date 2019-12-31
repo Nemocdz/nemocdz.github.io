@@ -1,5 +1,10 @@
 ---
 title: "iOS 中权限小 Tips 和监测相册变化"
+keywords:
+- Photos
+- iOS
+- 相册
+- 权限
 date: 2016-12-14T23:05:13+08:00
 draft: false
 ---

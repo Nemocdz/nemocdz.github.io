@@ -1,5 +1,11 @@
 ---
 title: "用 Cocoapods 管理单元测试填坑之旅"
+keywords:
+- Cocoapods
+- Pod
+- XCTest
+- Unit Test
+- 单元测试
 date: 2017-04-13T03:02:13+08:00
 draft: false
 ---

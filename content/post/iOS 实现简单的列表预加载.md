@@ -1,5 +1,12 @@
 ---
 title: "iOS 实现简单的列表预加载"
+keywords:
+- prefetch
+- 预加载
+- tableView
+- 列表
+- threshold
+- iOS
 date: 2019-02-07T17:17:13+08:00
 draft: false
 ---

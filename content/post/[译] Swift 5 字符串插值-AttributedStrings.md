@@ -1,5 +1,12 @@
 ---
 title: "[译] Swift 5 字符串插值-AttributedStrings"
+keywords:
+- StringInterpolation
+- Swift5
+- 插值
+- 字符串
+- NSAttributedString
+- NSMuteableAttributedString
 date: 2019-04-23T19:17:13+08:00
 draft: false
 ---

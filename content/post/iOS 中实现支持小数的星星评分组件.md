@@ -1,5 +1,12 @@
 ---
 title: "iOS 中实现支持小数的星星评分组件"
+keywords:
+- start
+- 评分
+- 星星
+- iOS
+- 打分
+- 打星
 date: 2017-05-21T19:15:23+08:00
 draft: false
 ---

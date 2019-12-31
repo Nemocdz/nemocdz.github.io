@@ -1,5 +1,11 @@
 ---
 title: "Objective-C 弱引用容器实现方案总结"
+keywords:
+- Objective-C
+- OC
+- weak
+- 弱引用
+- 容器
 date: 2017-07-23T04:55:00+08:00
 draft: false
 ---

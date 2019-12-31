@@ -1,5 +1,10 @@
 ---
 title: "微信小程序 TypeScript 尝试"
+keywords:
+- 微信小程序
+- TypeScript
+- TS
+- 小程序
 date: 2019-01-30T20:47:13+08:00
 draft: false
 ---
