@@ -38,7 +38,8 @@ copyright = "© Nemocdz. "
   avatar = "/images/avatar.png"
   seotitle = "Nemocdz's Blog"
   subtitle = "iOS Dev"
-  description = "Hugo is one of the most popular open-source static site generators. With its amazing speed and flexibility, Hugo makes building websites fun again."
+  keywords = ["Swift","iOS","OC","Objective-C"]
+  description = "关注 Swift 开发"
   paginate = 6
 
   # Choose your social networks
