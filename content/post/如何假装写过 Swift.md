@@ -41,7 +41,7 @@ struct 是值类型，class 是引用类型。类类型分配在堆区，默认�
 
 ### 5. 优先使用内置高阶函数
 
-`forEach`，`map`，`conpactMap`，`flatMap`，`zip`，`reduce` 是好帮手，代替一些使用变量并在循环中处理的例子吧。用上高阶函数，不仅代码更清晰，还能将状态控制在更小的作用域内。
+`forEach`，`map`，`compactMap`，`flatMap`，`zip`，`reduce` 是好帮手，代替一些使用变量并在循环中处理的例子吧。用上高阶函数，不仅代码更清晰，还能将状态控制在更小的作用域内。
 
 ### 6. 使用 try catch 捕获错误
 
@@ -125,7 +125,8 @@ func test(param1:String = "", param2:String = "") {
 ### 13. 使用 _ 表示不使用的返回值
 
 ```swift
-let _ = [0].removeLast()
+var a = [0]
+let _ = a.removeLast()
 
 [0].forEach{ _ in print("hh")}
 ```
