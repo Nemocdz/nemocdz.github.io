@@ -214,7 +214,7 @@ func updateWithView(view:UIView)
 updateWithView(view:viewA)
 // better
 func updateWithView(_ view:UIView)
-updateWith(view:viewA)
+updateWith(viewA)
 
 // not bad
 func didSelectAtIndex(index:Int)
