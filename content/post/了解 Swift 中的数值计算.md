@@ -64,17 +64,17 @@ public protocol Real: FloatingPoint, RealFunctions, AlgebraicField {
 
 先来看看目前 Swift 标准库里已经存在关于数值的协议：
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.47.04.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_00.png)
 
 我们这里只关心其中关键的一部分：
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.47.27.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_02.png)
 
 * [AdditiveArithmetic](https://developer.apple.com/documentation/swift/additivearithmetic)：用于支持加减法的类型，包括了大部分应该属于“数字”的概念，和数学领域的“代数群”几乎吻合。
 * [SignedNumeric](https://developer.apple.com/documentation/swift/signednumeric)：拓展了乘法概念。
 * [FloatingPoint](https://developer.apple.com/documentation/swift/floatingpoint)：拓展了计算机中浮点型实现所需要的各种概念，比如比较、幂运算和有效位数等，还有各种常用的变量 `infinity`（∞）、`nan` 和 `pi` 等。
 
 而 Numerics 是基于这些核心概念来构建的。
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.49.11.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_03.png)
 
 ### `AlgebraicField` 协议
 
@@ -186,8 +186,8 @@ public struct Complex<NumberType> where NumberType: Real {
 ```
 
 然后需要通过 `SignedNumeric` 协议支持基本运算函数。
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.52.03.png" style="zoom:50%;" />
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.52.48.png" style="zoom:50%;" />
+<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_04.png" style="zoom:50%;" />
+<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_05.png" style="zoom:50%;" />
 
 ```swift
 extension Complex: SignedNumeric {
@@ -207,7 +207,7 @@ extension Complex: SignedNumeric {
 ```
 
 复数通常使用极坐标表示，所以需要定义长度和相位角。由于 `Real` 协议的帮助，我们很容易地计算这两个概念的值。同时还能得到一个便捷的构造函数。
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.53.10.png" style="zoom:50%;" />
+<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_06.png" style="zoom:50%;" />
 
 ```swift
 extension Complex {
@@ -245,7 +245,7 @@ let norm = cblas_dznrm2(z.count, &z, 1)
 ```
 
 要注意的是，Swift 的 `Comple` **对待 ∞ 和 NaN 值和 C/C++ 不同**，在桥接代码的时候需要小心。但 Swift 的处理更加简单和高效。这里有一个只包含复数乘除法的性能测试：
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.54.30.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_07.png)
 
 从图中可以看到，和 C 对比，乘法有 1.3x、除法有 3.8x，常数作为除数时的除法更有 10x 的速度提升。
 
@@ -278,7 +278,7 @@ let norm = cblas_dznrm2(z.count, &z, 1)
 * 遵循 `BinaryFlatingPoint` 和 `SIMDScalar`
 * 遵循 Numerics 的 `Real`
 * 支持所有的标准浮点型函数
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.55.23.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_08.png)
 
 和其余数值类型一样，`Float16` 使用时也需要权衡利弊，这些得失大多仅和它的大小有关。
 
@@ -290,7 +290,7 @@ let norm = cblas_dznrm2(z.count, &z, 1)
 缺点：
 
 * 低精度和小范围
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.56.45.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_09.png)
 
 在硬件支持上：
 
@@ -301,7 +301,7 @@ let norm = cblas_dznrm2(z.count, &z, 1)
 * 更老的 CPU 通过（用 `Float` 操作）模拟支持
 
 这里有一个简单的 [BNNS](https://developer.apple.com/documentation/accelerate/bnns) 卷积计算性能测试：
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/截屏2020-07-06 上午1.58.04.png)
+![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/swift_number_10.png)
 
 可以看到 `Float16` 的运算速度相对于 `Float` 有 2x 还多的提升。
 
