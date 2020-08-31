@@ -13,7 +13,7 @@ date: 2019-09-23T15:18:13+08:00
 draft: false
 ---
 
-> WWDC 2019 Session 722 - [Introducing Combine](https://developer.apple.com/videos/play/wwdc2019/722/)
+> WWDC19 Session 722 - [Introducing Combine](https://developer.apple.com/videos/play/wwdc2019/722/)
 
 ## 引言
 

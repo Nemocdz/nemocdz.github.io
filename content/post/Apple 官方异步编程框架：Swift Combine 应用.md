@@ -13,7 +13,7 @@ date: 2019-09-23T16:18:13+08:00
 draft: false
 ---
 
-> WWDC 2019 Session 721 - [Combine in Practice](https://developer.apple.com/videos/play/wwdc2019/721/)
+> WWDC19 Session 721 - [Combine in Practice](https://developer.apple.com/videos/play/wwdc2019/721/)
 
 ## 引言
 

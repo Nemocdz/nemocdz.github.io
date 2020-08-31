@@ -11,7 +11,7 @@ date: 2019-09-23T14:18:13+08:00
 draft: false
 ---
 
-> WWDC 2019 Session 723 - [Advances in Foundation](https://developer.apple.com/videos/play/wwdc2019/723/)
+> WWDC19 Session 723 - [Advances in Foundation](https://developer.apple.com/videos/play/wwdc2019/723/)
 
 <!--more-->
 
