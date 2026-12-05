@@ -6,7 +6,7 @@ categories: ["tools"]
 toBeContinued: true
 description: "验证博客扩展方式的草稿：在 MDX 文章里嵌一个按需加载的 three.js 场景。"
 ---
-import StandPanel3D from '../../components/StandPanel3D.astro';
+import StandPanel3D from '../../../components/StandPanel3D.astro';
 
 这是一篇验证扩展方式的草稿，不会发布。正文是 MDX，可以直接引入组件。
 
@@ -15,7 +15,7 @@ import StandPanel3D from '../../components/StandPanel3D.astro';
 文章写成 `.mdx`，顶部 `import` 组件，正文里像写标签一样放进去：
 
 ```mdx
-import StandPanel3D from '../../components/StandPanel3D.astro';
+import StandPanel3D from '../../../components/StandPanel3D.astro';
 
 <StandPanel3D name="白金之星" stats={[['破坏力', 'C'], ['速度', 'A'], ...]} />
 ```

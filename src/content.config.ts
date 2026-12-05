@@ -7,9 +7,9 @@ const post = defineCollection({
   loader: glob({
     pattern: '**/*.{md,mdx}',
     base: './src/content/post',
-    // 旧文在 front matter 里写死了 Hugo 时代的 slug，保证链接不变；新文章用文件名
+    // 旧文保留 Hugo 时代的 slug；新文章用文件名，drafts/ 只用于整理，不出现在 URL
     generateId: ({ entry, data }) =>
-      typeof data.slug === 'string' ? data.slug : entry.replace(/\.mdx?$/, ''),
+      typeof data.slug === 'string' ? data.slug : entry.replace(/\.mdx?$/, '').replace(/^drafts\//, ''),
   }),
   schema: z.object({
     title: z.string(),
