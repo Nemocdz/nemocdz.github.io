@@ -11,7 +11,7 @@ pnpm preview    # 预览生产构建（搜索只在这里可用）
 
 ## 写文章
 
-在 `src/content/post/` 新建 `<英文-slug>.md`（要嵌组件就用 `.mdx`），文件名就是链接：
+新文章在 `src/content/post/drafts/` 新建 `<英文-slug>.md`（要嵌组件就用 `.mdx`），文件名就是链接；正式发布时移到 `src/content/post/published/`：
 
 ```yaml
 ---

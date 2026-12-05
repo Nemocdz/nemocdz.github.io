@@ -6,18 +6,21 @@
 
 推到 `master` 就是公开发布。流程固定为：
 
-1. 新文章先带 `draft: true` 写好，本地 `pnpm dev` 预览（草稿只在开发服务里可见）。
-2. 把预览地址和桌面、手机截图交给陈丹子。
-3. 草稿保留 `draft: true` 和 `drafts/` 目录时，可以提交并推送到 `master`；构建不会公开草稿页面，但公开仓库里的 Markdown 源码可见（陈丹子 2026-12-05 确认）。
-4. 他说「发」之后才把文件从 `drafts/` 移到 `post/` 根目录、删掉 `draft`、提交并推送。没得到这句话就不正式发布。
-5. 正式发布推送后按第 6 节核对线上结果，再回报。
+1. 起稿：在 agent-brain 里写，或者从内部文档抽成可以公开的方法稿。
+2. 进草稿：按第 2 节的格式整理成 `src/content/post/drafts/<slug>.md`，带 `draft: true`。进了博客草稿之后，以博客仓库里的这份为准，Brain 里的原稿不再同步改正文。
+   草稿保留 `draft: true` 和 `drafts/` 目录时，可以提交并推送到 `master`；构建不会公开草稿页面，但公开仓库里的 Markdown 源码可见（陈丹子 2026-12-05 确认）。
+3. 评审润色：陈丹子在 Obsidian 的博客库里用 Margin Comments 批注。他说「已评论」时，按 agent-brain `AGENTS.md` 的「批注」一节处理，来回几轮，直到没有未解决的批注。
+4. 预览：本地 `pnpm dev`，把预览地址和桌面、手机截图交给陈丹子。草稿里还有未解决的批注时不交。
+5. 发布：他说「发」之后，才把文件连同配图文件夹从 `drafts/` 移到 `published/`，删掉 `draft`，提交并推送。没得到这句话就不正式发布。
+6. 推送后按第 6 节核对线上结果，再回报；然后在 Brain 原稿里补一行发布链接。
 
 只改样式、修错字、修链接这类不新增内容的改动，也要先说明改了什么再推。
 
 ## 2. 写文章
 
 - 草稿位置：`src/content/post/drafts/<英文-kebab-slug>.md`，要嵌组件就用 `.mdx`。文件名就是预览及发布后的链接 `/post/<slug>/`，目录名不进链接，发布后不改文件名。
-- 正式发布时把文件移到 `src/content/post/<英文-kebab-slug>.md`，同时删掉 `draft: true`；MDX 里的相对组件导入也要随目录调整。
+- 陈丹子在 Obsidian 里把 `src/content/post` 单独作为一个库打开，用 Margin Comments 插件批注。批注存在 `src/content/post/.margin-comments/`，和 `.obsidian/` 一样只留本机，已写进 `.gitignore`。
+- 正式发布时把文件移到 `src/content/post/published/<英文-kebab-slug>.md`，同时删掉 `draft: true`；MDX 里的相对组件导入也要随目录调整。
 - front matter：
 
   ```yaml
@@ -37,7 +40,7 @@
 
 ## 3. 图片
 
-- 放进仓库，不用外部图床。新文章的图放在文章旁边，例如 `src/content/post/<slug>/xxx.jpg`，正文写 `![说明](./<slug>/xxx.jpg)`，构建时会转成 WebP 并加懒加载。
+- 放进仓库，不用外部图床。新文章的图放在文章旁边，例如发布后是 `src/content/post/published/<slug>/xxx.jpg`，正文写 `![说明](./<slug>/xxx.jpg)`，构建时会转成 WebP 并加懒加载。草稿发布时，配图文件夹跟着文章一起从 `drafts/` 移到 `published/`。
 - 照片先导出成长边 2400 像素以内的 JPG 再放，不放相机原片。仓库和 Pages 站点都要控制在 1 GB 以内。不用 Git LFS。
 - `public/images/blog/` 是 2026-12-05 从腾讯云 COS 迁回来的旧文图片，原样提供，不要改名或移动。
 
