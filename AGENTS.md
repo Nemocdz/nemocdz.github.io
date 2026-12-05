@@ -1,0 +1,80 @@
+# 博客仓库 · Agent 使用说明
+
+陈丹子的个人博客 <https://nemocdz.github.io/>。Astro 7 + MDX，推到 `master` 后由 GitHub Actions（`.github/workflows/deploy.yml`）构建并发布到 GitHub Pages。这个仓库自己就是图床。
+
+## 1. 发布要本人点头（必须）
+
+推到 `master` 就是公开发布。流程固定为：
+
+1. 新文章先带 `draft: true` 写好，本地 `pnpm dev` 预览（草稿只在开发服务里可见）。
+2. 把预览地址和桌面、手机截图交给陈丹子。
+3. 他说「发」之后才删掉 `draft`、提交并推送。没得到这句话就不推 `master`。
+4. 推送后按第 6 节核对线上结果，再回报。
+
+只改样式、修错字、修链接这类不新增内容的改动，也要先说明改了什么再推。
+
+## 2. 写文章
+
+- 位置：`src/content/post/<英文-kebab-slug>.md`，要嵌组件就用 `.mdx`。文件名就是链接 `/post/<slug>/`，发布后不改。
+- front matter：
+
+  ```yaml
+  ---
+  title: "标题"
+  date: 2026-12-05T20:00:00+08:00
+  categories: ["agent"]   # 只能是 agent / data / tools / photo 之一
+  draft: true
+  ---
+  ```
+
+- 四个栏目：`agent` Agent 工程，`data` 数据与口径，`tools` 工具与工作流，`photo` 摄影与数码。栏目定义在 `src/lib/categories.ts`。
+- 摘要：Markdown 用 `<!--more-->` 分隔；MDX 不支持 HTML 注释，写 `description`。
+- 连载文章加 `toBeContinued: true`，结尾显示「To Be Continued」。
+- 稿子来自 agent-brain 时，以 Brain 里陈丹子确认过可以公开的版本为准，不自行补充内部名称、未公开的数字或别人的信息。
+
+## 3. 图片
+
+- 放进仓库，不用外部图床。新文章的图放在文章旁边，例如 `src/content/post/<slug>/xxx.jpg`，正文写 `![说明](./<slug>/xxx.jpg)`，构建时会转成 WebP 并加懒加载。
+- 照片先导出成长边 2400 像素以内的 JPG 再放，不放相机原片。仓库和 Pages 站点都要控制在 1 GB 以内。不用 Git LFS。
+- `public/images/blog/` 是 2026-12-05 从腾讯云 COS 迁回来的旧文图片，原样提供，不要改名或移动。
+
+## 4. 不能动的东西
+
+- 旧文（2023 年以前，52 篇）front matter 里的 `slug` 和 `aliases`：用来保住 Hugo 时代的链接，改了外链就断。
+- `astro.config.mjs` 里的 `redirects`、`src/pages/index.xml.ts`（旧 RSS 地址）、`public/service-worker.js`（让老访客的浏览器注销旧站缓存）。
+- `src/lib/site.ts` 里的搜索引擎站点验证码。
+
+## 5. 设计与替身元素
+
+- 设计是「规格单」：纸白底、衬线标题、等宽元信息、只有朱红一个点缀色，暗色跟随系统。陈丹子 2026-12-05 从三版样稿里选定。
+- JOJO 元素只用南方公园画风的白金之星头像（`src/assets/stand/`），只出现在页脚、栏目页头、关于页和 404，不进正文，不加动画彩蛋。陈丹子 2026-12-05 的要求是「不要入侵性很强」。
+- 对外只放白金之星，不放黄金体验等其他角色；不写「那组 Agent 统称白金之星」这类归纳（陈丹子 2026-12-05 纠正）。
+- 不用 JOJO 官方立绘、logo 或截图。
+- 交互组件（three.js 等）按 `src/components/StandPanel3D.astro` 的做法：默认静态兜底，进入视口才动态加载，尊重「减少动态效果」。
+
+## 6. 验证
+
+改完至少跑：
+
+```sh
+pnpm build        # astro build + pagefind，必须通过
+pnpm astro check  # 0 errors
+```
+
+发布后在线上核对：
+
+- 新页面 200，栏目页和首页出现了新文章。
+- 新文章的图片逐张 200。
+- 任取一个旧链接（如 `/post/afnetworking的漂亮细节/`）仍跳到新地址。
+- `/rss.xml` 有新条目；搜索页能搜到新文章的标题词（索引加载需要几秒）。
+- Actions 运行成功：`gh run list --limit 1`。
+
+## 7. 常用命令
+
+```sh
+pnpm install
+pnpm dev          # 写作预览，含草稿
+pnpm build && pnpm preview   # 预览生产构建，搜索只在这里可用
+```
+
+依赖：pnpm 版本固定在 `package.json` 的 `packageManager`；`astro check` 需要 TypeScript 6（7 暂不支持）。
