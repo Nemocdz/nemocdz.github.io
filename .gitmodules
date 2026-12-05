@@ -1,0 +1,6 @@
+[submodule "public"]
+	path = public
+	url = git@github.com:Nemocdz/nemocdz.github.io.git
+[submodule "themes/hugo-nuo"]
+	path = themes/hugo-nuo
+	url = git@github.com:Nemocdz/hugo-nuo.git
