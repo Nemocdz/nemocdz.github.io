@@ -33,7 +33,7 @@ typedef NS_ENUM(NSInteger, PHAuthorizationStatus) {
 } PHOTOS_AVAILABLE_IOS_TVOS(8_0, 10_0);
 ```
 
-其中，我们不希望用户去拒绝，达到 `PHAuthorizationStatusDenied` 这个状态，这样的话用户再要获取权限就要到设置里的隐私里找到我们的应用再手动打开，而没办法在 App 内去请求权限更改。那么我们希望暂时拒绝后的状态应该是 `PHAuthorizationStatusNotDetermined` 的，思路就是提示一个 `UIAlertViewController` 去询问，用户取消则不去调用真正的询问权限（相当于忽略），以便下次提醒在询问。用户同意则调用系统询问权限，这时一般用户也会再允许了。流程示意图如下。![屏幕快照 2016-12-14 22.15.02](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gw1faqpzkg83ej31kw0uv769.jpg)
+其中，我们不希望用户去拒绝，达到 `PHAuthorizationStatusDenied` 这个状态，这样的话用户再要获取权限就要到设置里的隐私里找到我们的应用再手动打开，而没办法在 App 内去请求权限更改。那么我们希望暂时拒绝后的状态应该是 `PHAuthorizationStatusNotDetermined` 的，思路就是提示一个 `UIAlertViewController` 去询问，用户取消则不去调用真正的询问权限（相当于忽略），以便下次提醒在询问。用户同意则调用系统询问权限，这时一般用户也会再允许了。流程示意图如下。![屏幕快照 2016-12-14 22.15.02](/images/blog/006tNc79gw1faqpzkg83ej31kw0uv769.jpg)
 
 代码很简单，直接贴上来
 

@@ -35,7 +35,7 @@ NetEQ 其实就是音视频处理中的 Jitter Buffer 模块，在 WebRTC 的语
 
 由于网络包的到达有快有慢，导致间隔不一致，这样听感就不顺畅。而抖动消除就是使不统一的延迟变为统一的延迟，所有数据包在网络传输的延迟之和与抖动缓冲区处理后的延迟之和相等。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200104174709.png)
+![](/images/blog/20200104174709.png)
 
 | 时间点 | A    | B    | C    | D    |
 | ------ | ---- | ---- | ---- | ---- |
@@ -79,15 +79,15 @@ NetEQ 其实就是音视频处理中的 Jitter Buffer 模块，在 WebRTC 的语
 
 ## 整体架构
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200104161044.png)
+![](/images/blog/20200104161044.png)
 
 在 WebRTC 源码中，NetEQ 位于语音引擎中。其他的，还有包括编解码器，3A 算法等也很经典和通用的模块。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200104161404.png)
+![](/images/blog/20200104161404.png)
 
 而从声音的处理流程中，NetEQ 在接受端靠前位置，用于处理收到的网络数据包，并传输给下面的具体的音频处理算法。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200104161537.png)
+![](/images/blog/20200104161537.png)
 
 在 NetEQ 模块中，又被大致分为 MCU（Micro Control Unit，微控单元） 模块和 DSP 模块。MCU 主要负责做**延时及抖动的计算统计，并生成对应的控制命令**。而 DSP 模块负责**接收并根据 MCU 的控制命令进行对应的数据包处理**，并传输给下一个环节。
 

@@ -20,7 +20,7 @@ draft: false
 
 Foudation 框架为有序集合添加了 Diff 能力，用非常简单的方式，就能比对两个集合的差异，也能将差异应用到集合上。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190621154614.png)
+![](/images/blog/20190621154614.png)
 
 ```swift
 let bird = "bird"
@@ -34,7 +34,7 @@ let newBird = bear.applying(diff) // "bird"
 
 ### 连续性
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190623011539.png)
+![](/images/blog/20190623011539.png)
 
 磁盘上的数据，比如一张图片，这种数据大多可以很简单在内存里用连续区域表示。另一方面，从网络下载的数据，可能会分成多段的字节流进行传输，并占领一整块连续的内存。在 Swift 5 之前，`Data` 既可能连续的，又可能是非连续的。这个统一接口虽然用起来很方便，但在访问整个缓冲区时，底层的原始数据需要拷贝到一个连续的区域，这意味着有时候性能会变得不可预测。在实际使用时，磁盘上的连续数据就会在有些时候占用比想象中大的内存。
 
@@ -177,11 +177,11 @@ let string = listFormatter.string(from: dates)
 
 有时候我们希望在某一些任务执行完后，执行一个任务，如下图所示：
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190621193001.png)
+![](/images/blog/20190621193001.png)
 
 如果使用类似上图的代码进行判断，是不正确的。因为在执行判断代码和执行你需要的任务代码的中间时刻，可能有别的任务代码执行。`OperationQueue` 新增了类似 GCD 栅栏作用的 `addBarrierBlock` 方法，帮助开发者简单的完成这种需求。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190621193636.png)
+![](/images/blog/20190621193636.png)
 
 ### 进度反馈
 

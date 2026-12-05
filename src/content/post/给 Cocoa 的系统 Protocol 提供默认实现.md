@@ -26,7 +26,7 @@ draft: false
 
 本文假设读者已经了解 Runtime 基础，如不了解可自行阅读 [Objective-C Runtime 1小时入门教程](https://www.ianisme.com/ios/2019.html)。
 
-![691078-9049faadbcbbeac9](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gy1fzvtz3lspsj30gc09j0tt.jpg)
+![691078-9049faadbcbbeac9](/images/blog/006tNc79gy1fzvtz3lspsj30gc09j0tt.jpg)
 
 引用网上这张经典的图，可以知道在消息处理无法处理之前，有三个环节能进行抢救。第一步判断是否有动态添加方法，第二步可以对消息处理者重定向，第三步可以在返回方法签名的情况下，对封装消息的相关信息的 `NSInvocation` 进行处理。
 

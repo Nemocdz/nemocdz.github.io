@@ -166,7 +166,7 @@ extension Subscribers {
 
 当有了发布者和订阅者后，它们之间是怎么配合起来运作的呢，如下图所示：
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190617014519.png)
+![](/images/blog/20190617014519.png)
 
 * 首先订阅者通过 `subsribe` 方法附加到发布者上
 * 发布者发送一个订阅消息给订阅者，订阅者通过 `receive` 方法响应
@@ -242,7 +242,7 @@ Combine 框架中，有以下几类声明式操作符 API：
 
 比如 `delay`，`debounce`（去抖动），`throttle`(节流) 等操作符。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190617014532.png)
+![](/images/blog/20190617014532.png)
 
 ## Combine 设计理念 - 组合优先
 
@@ -250,7 +250,7 @@ Combine 的设计理念就是优先是使用**组合**。
 
 如果把 Combine 的思想对应到同步编程里面的概念，就是这样下面的图。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190617014615.png)
+![](/images/blog/20190617014615.png)
 
 也就是发布者可以使用的操作符，大部分和 Foundation 框架里 Collection 类型的操作符相似，举个例子：我们知道可以对集合类型进行 `filter` 操作，那么 Combine 操作符里也有对应的 `filter` 方法。通过方法链（Method Chaning），组合大量的操作符，可以让异步操作更加统一，代码更加整洁。
 
@@ -260,7 +260,7 @@ Combine 的设计理念就是优先是使用**组合**。
 
 #### Zip
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190617014652.png)
+![](/images/blog/20190617014652.png)
 
 `Zip` 在 Combine 框架里面是一个结构体(同时还有 `Zip3`，`Zip4`，用于更多数量的组合)
 
@@ -281,7 +281,7 @@ extension Publishers {
 
 #### Combine Lastest
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190617014709.png)
+![](/images/blog/20190617014709.png)
 
 类似的是，`CombineLastest` 在 Combine 框架里面也是一个结构体(同理还有 `CombineLatest3`，`CombineLatest4`，用于更多数量的组合)
 

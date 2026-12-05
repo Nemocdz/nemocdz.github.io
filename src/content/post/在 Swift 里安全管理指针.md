@@ -26,7 +26,7 @@ draft: false
 
 安全性可以被分为四个级别。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901110723.png)
+![](/images/blog/20200901110723.png)
 
 1. 最顶层的是安全级别，Swift 的主要目标之一就是无需任何不安全的数据结构就能编写代码。Swift 拥有健壮的类型系统，提供了强大的灵活性和性能。完全不使用指针对于代码安全来说是一个很好的选择。
 
@@ -38,11 +38,11 @@ draft: false
 
 **注意，安全代码并不一定意味着正确代码，但它的行为是可预测的**。大多数情况下，编译器会捕获代码导致的不可预测行为。对于编译时无法捕获的错误，运行时会检查并让程序立刻崩溃并给出诊断。安全代码实际上增强了错误的表现。在线程安全且不使用 Unsafe 前缀 API 的情况下，代码会强制产生可预测行为。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901110851.png)
+![](/images/blog/20200901110851.png)
 
 反之，在不安全的 Swift 代码中，可预测行为并不是完全强制的，所以需要程序员承担额外的风险。Xcode 的测试提供了一些有用的诊断，但诊断的级别取决于选择的安全级别。标准库中的不安全 API 可以通过断言和调试编译来捕获一些无效输入。添加先决条件来验证不安全的假设也是一个不错的实践。还可以通过 Xcode 的 [Address Sanitizer](https://developer.apple.com/videos/play/wwdc2015/413/) 在运行时检查，但它也无法捕获所有的未定义行为。如果测试期间没有发现错误，则可能在运行时发生难以调试的崩溃，或者更可怕的是执行错误行为导致用户数据被破坏。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901110911.png)
+![](/images/blog/20200901110911.png)
 
 ## 指针安全
 
@@ -60,7 +60,7 @@ Swift 设计上是无须指针的编程语言，了解指针的安全性能更�
 
 还有一个方面的安全问题容易被忽视，指针本身的类型和内存里的值类型不一致。比如本来有一个指向 `Int16` 的指针，当内存区域被覆盖为 `Int32` 时，访问 `Int16` 旧指针就会产生未定义行为。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901110932.png)
+![](/images/blog/20200901110932.png)
 
 下面有一个非常不安全的例子，你可能会被从 C 移植而来的 Swift 代码调用部分旧 C 代码的样子吓到。
 
@@ -115,11 +115,11 @@ C 指针有着 [严格别名](https://zh.wikipedia.org/wiki/别名_(计算)) 和
 
 范型参数 T 表示存储在内存里的期望类型，Swift 对于类型指针是严格但简单的。内存状态包括该内存地址对应的类型，该内存位置只能保存该类型的值。类型指针只读写该类型的值。在 C 中转换指针类型的情况并不少见，且两个指针都继续引用同一内存。在 Swift 中，访问指针类型和内存类型不匹配的指针会产生未定义行为，所以不允许转换指针。这样，编译时强制使用该指针类型，而不需要在内存中储存额外的运行时信息或类型信息，也无须执行额外的运行时检查。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901110947.png)
+![](/images/blog/20200901110947.png)
 
 复合类型也是类似的，里面的结构以正确的类型绑定。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111013.png)
+![](/images/blog/20200901111013.png)
 
 获取 `UnsafePointer<T>` 的方式有两种。
 
@@ -149,7 +149,7 @@ tPtr.deinitialize(count: count)
 tPtr.deallocate()
 ```
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901110959.png)
+![](/images/blog/20200901110959.png)
 
 直接分配内存将绑定类型，返回一个类型指针，但这时还未构造，可以通过 `initalzize` 进行构造，`assgin` 进行重新分配，`deinitialize` 进行析构。Swift 会保证这一过程的指针类型安全，而内存构造状态由程序员来管理。
 
@@ -170,11 +170,11 @@ let r = UnsafeRawPointer(p)
 
 然后通过 `load(as:)` 来指定读取类型所对应的字节数。例如，指定 `UInt32` 时，就会加载当前地址前 4 个字节，生成 `UInt32` 值。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111213.png)
+![](/images/blog/20200901111213.png)
 
 写入通过 `storeBytes(of:as:)` 并指定类型。和类型指针不一样，原始指针不会析构先前在内存里的值。所以之前的引用依旧有效。比如给 `Int64` 内存区域的写入 `UInt32` 字节，写入后依旧是 `Int64` 绑定类型。因此原来的类型指针依旧可以访问，而不会被自动转换。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111035.png)
+![](/images/blog/20200901111035.png)
 
 ### 2. 通过已有变量获取
 
@@ -198,15 +198,15 @@ array.withUnsafeBytes { (elementBytes: UnsafeRawBufferPointer) in
 
 获取到的 `UnsafeRawBufferPointer` 和 `UnsafeBufferPointer<T>` 类似，都是字节的集合。`count` 是变量类型的内存大小，索引是字节的偏移量，索引的值是对应字节的 `UInt` 值。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111115.png)
+![](/images/blog/20200901111115.png)
 
 修改可以通过 `withUnsafeMutableBytes` 的方式获取 `UnsafeMutableRawBufferPointer` 进行修改。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111133.png)
+![](/images/blog/20200901111133.png)
 
 数组也有类似的方法，`count` 对应的是数组数量x元素 **[跨步](https://en.wikipedia.org/wiki/Stride_of_an_array)**。其中一些字节会被填充用于元素对齐。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111157.png)
+![](/images/blog/20200901111157.png)
 
 ### 3. 从 `Data` 中获取
 
@@ -235,15 +235,15 @@ let tPtr = rawPtr.initializeMemory(as: T.self, repeating: t, count: numValues)
 // 必须使用类型指针 ‘tPtr’ 进行析构
 ```
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111232.png)
+![](/images/blog/20200901111232.png)
 
 直接分配内存需要负责计算内存大小和字节对齐方式。分配后和类型指针不一样，不会绑定类型，也没有进行构造。通过指定内存绑定的值和类型进行构造，就会返回类型指针。这个过程是单向的，所以没法使用原始指针进行析构，而要通过类型指针。而使用原始指针释放时需要保证它处于未构造的状态。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111259.png)
+![](/images/blog/20200901111259.png)
 
 一般来说，类型指针更安全和方便，所以应该优先选用。某些情况下需要原始指针，比如将不相关的类型存储在同一连续的可变长度内存区域里。可以通过构造一部分内存为头部，偏移头部后的指针就指向里面的元素，这种内存分配方式非常适合实现标准库类型例如 `Set` 和 `Dictionary`，但日常较少用到。原始指针是一种实现高性能数据结构的利器，但要注意的是，字节偏移和数据对齐并不是一件简单的事情。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20200901111315.png)
+![](/images/blog/20200901111315.png)
 
 原始指针通常还会用于将外部生成的字节缓冲区（比如网络的流）解码为 Swift 类型。通过读取前面字节里的值来确定后续需要读取的类型信息和大小。
 

@@ -27,7 +27,7 @@ draft: false
 
 举个简单例子：
 
-![截屏2021-06-13 下午9.43.08](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.43.08.png)
+![截屏2021-06-13 下午9.43.08](/images/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.43.08.png)
 
 [CoordinatorDemo-add demo](https://github.com/Nemocdz/CoordinatorDemo/tree/2188c90a527e98eb0d713937e98cfd04c8b375e7)
 
@@ -43,7 +43,7 @@ Coordiantor 的职责：
 
 上面的例子通过引入 Coordinator 层，整体架构如下：
 
-![截屏2021-06-13 下午9.43.34](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.43.34.png)
+![截屏2021-06-13 下午9.43.34](/images/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.43.34.png)
 
 ## 第一次重构
 
@@ -51,7 +51,7 @@ Coordiantor 的职责：
 
 [CoordinatorDemo-first refactor](https://github.com/Nemocdz/CoordinatorDemo/tree/639945b10417d7015a04465618c811d32ad5d4fe)
 
-![截屏2021-06-13 下午9.44.05](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.44.05.png)
+![截屏2021-06-13 下午9.44.05](/images/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.44.05.png)
 
 ## 第二次重构
 
@@ -59,7 +59,7 @@ Coordiantor 的职责：
 
 [CoordinatorDemo-second refactor](https://github.com/Nemocdz/CoordinatorDemo/tree/54eeea3f19992baaddaaa19094fb2a38822464aa)
 
-![截屏2021-06-13 下午9.44.30](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.44.30.png)
+![截屏2021-06-13 下午9.44.30](/images/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.44.30.png)
 
 ## 第三次重构
 
@@ -80,7 +80,7 @@ Coordiantor 的职责：
 3. 可以使用 `childController` 的 `add`/`remove` 进行管理
 4. 能承担响应链和`UITraitCollection` 等 `UIViewController` 才有的特性
 
-![截屏2021-06-13 下午9.44.53](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.44.53.png)
+![截屏2021-06-13 下午9.44.53](/images/blog/%E6%88%AA%E5%B1%8F2021-06-13%20%E4%B8%8B%E5%8D%889.44.53.png)
 
 经过重构后所谓的 Coordinator 就是其实就是原来的 `UIViewController`，而将其展示的部分拆成了新的 `childController` 专门用于视图展示和处理（在有些文章中也被称为 `FlowController`）。
 

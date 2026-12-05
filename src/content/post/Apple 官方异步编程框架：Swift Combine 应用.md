@@ -454,7 +454,7 @@ final public class AnyCancellable : Cancellable {
 
 ### 复杂的例子 
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20190620143224.png)
+![](/images/blog/20190620143224.png)
 
 假设有一个登录界面，里面需要输入用户名和密码，用户名需要经过服务器的检验，密码需要超过 8 个字符且需要和重复密码匹配。用户名和密码都符合要求时，下面的按钮状态将变成可点击状态。用 Combine 来完成这个例子吧！
 
@@ -525,7 +525,7 @@ var signupButtonStream = validatedCredentials.map{ $0 != nil }
 
 总的来说，就是使用组合，将各种小的功能组合成完整的数据流。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/f2e2f58f700e32981157a98cc09e4eb8.png)
+![](/images/blog/f2e2f58f700e32981157a98cc09e4eb8.png)
 
 ## 总结
 

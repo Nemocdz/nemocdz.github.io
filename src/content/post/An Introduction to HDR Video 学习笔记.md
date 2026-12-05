@@ -29,13 +29,13 @@ draft: false
 
 在某种色彩空间下定义的颜色范围，是数据交换时颜色定义和表示的通用协议，x 红，y 绿，1 - x - y 蓝
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208190346.jpg)
+![](/images/blog/20210208190346.jpg)
 
 ### 色彩深度
 
 色域内可以细分的色彩数量，输出强度无法线性过渡，所以只能固定分位值。以每个通道输出强度可以映射成 n 个二进制 bit 的状态，n 位即可以表示成 2 的 n 次方个状态。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208190355.jpg)
+![](/images/blog/20210208190355.jpg)
 
 ### HD 视频
 
@@ -65,7 +65,7 @@ draft: false
 
 在同样的颜色下，不同的亮度也会看起来不一样。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208190412.png)
+![](/images/blog/20210208190412.png)
 
 动态范围表示显示最亮和最暗的亮度对比度。
 
@@ -73,7 +73,7 @@ SDR（Strandard Dyanamic Range）：假设目标显示设备峰值亮度 100nit
 
 HDR（High Dynamic Range）：假设目标显示器峰值亮度 10000nit
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208190423.png)
+![](/images/blog/20210208190423.png)
 
 ### 颜色深度和亮度
 
@@ -107,7 +107,7 @@ Gamma 函数是 SDR 时代的产物。Gamma 值越小，曲线上突越大，Gam
 * 人眼对于在**较小的动态范围内**对于亮度的感受，大致符合 Gamma 值为 0.45 的 Gamma 函数曲线。
 * 上古时代的 CRT（cathode-ray tube，阴极射线管）的显示特性对输出呈 Gamma 值 2.5 的矫正。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208190439.jpg)
+![](/images/blog/20210208190439.jpg)
 
 巧合之下，如果采用 Gamma 0.45 的曲线对输出强度做矫正，人眼的感受和电压变化就能线性对应起来，物理线性就变成了感知上的线性关系。因此 sRGB 就沿用 Gamma 1/2.2（0.45）的编码。在 SDR 时代，Gamma 完全够用，但到了 HDR 时代，人眼的感受 Gamma 没法很好的表达，容易出现色阶断裂等问题（包括 Gamma 3.0）。
 
@@ -115,7 +115,7 @@ Gamma 函数是 SDR 时代的产物。Gamma 值越小，曲线上突越大，Gam
 
 PQ 是 SMPTE ST 2084 标准中用于 HDR 的编码方案里的 EOTF（Electro-Optical Transfer Function，电光转换函数）。方案是增加亮度范围，漫反射白（参考白色）和 SDR 一致，为 100nit，高于 100nit 部分仅用于高光范围。这个函数和人眼的感受的模型匹配程度很高，但是缺点是必须让显示器根据本身峰值亮度截取超出编码端的信息，所以 PQ 要求有元数据，易变带上亮度最小和最大的等信息。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208190449.jpg)
+![](/images/blog/20210208190449.jpg)
 
 #### HDR10
 

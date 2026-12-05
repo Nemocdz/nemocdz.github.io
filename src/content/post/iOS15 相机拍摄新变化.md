@@ -46,7 +46,7 @@ Apple 拍摄相关的 API 都位于 AVFoundation 中，以 AVCapture 为前缀�
 
 如下图箭头所示，这些类通过 AVCapture 的 API 组成完整的数据流。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/01.png)
+![](/images/blog/01.png)
 
 简单了解 AVCapture 处理流程后，下面开始介绍 Apple 今年在拍摄上开放给开发者的新能力。
 
@@ -56,11 +56,11 @@ Apple 拍摄相关的 API 都位于 AVFoundation 中，以 AVCapture 为前缀�
 
 > 小知识：人眼的最近对焦距离约 5-10cm。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/02.png)
+![](/images/blog/02.png)
 
 最近对焦距离有什么作用呢？比如有 App 中有一个功能用于扫描二维码，而现实中的二维码可能很小，用户会移动镜头到离二维码很近的距离，而这时候可能已经小于镜头的最近对焦距离，导致镜头对不上焦，画面就会变模糊难以识别。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/03.png)
+![](/images/blog/03.png)
 
 这时候可以通过自动调节相机的放大倍数来提示用户将镜头离远一点。iOS 15 上，`AVCaptureDevice` 上有一个新的 `minimumFocusDistance` 属性来获取镜头的最近对焦距离。
 
@@ -119,7 +119,7 @@ HDR（高动态范围）技术对于照片来说可以追溯到 iOS 4.1 的时�
 
 Apple 在 2018 的 iPhoneXS 相机首次引入了类似 HDR 的 EDR（拓展动态范围）视频处理技术。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/04.png)
+![](/images/blog/04.png)
 
 EDR 的核心思想是将拍摄的帧率翻倍，交替采集标准曝光的帧和短曝光的帧。由于是采集时长固定的，所以几乎没有 [垂直空白间隙](https://zh.wikipedia.org/wiki/%E5%9E%82%E7%9B%B4%E7%A9%BA%E7%99%BD%E9%96%93%E9%9A%99)。当使用标准 30 fps 模式拍摄时，EDR 实际上以 60 fps 的帧率进行拍摄。如果场景需要，会动态使用 EV- 的信息通过 [色调映射](https://zh.wikipedia.org/wiki/%E8%89%B2%E8%B0%83%E6%98%A0%E5%B0%84) 应用到 EV0 图像中，恢复被裁剪的高光细节，同时又不会牺牲阴影细节。虽然这不是一个完整的 HDR 解决方案，因为在暗光下效果就不明显了（没有曝光更长的帧来恢复阴影细节），但高光下效果很明显的。
 
@@ -151,7 +151,7 @@ EDR 在 AVCapture 相关 API 中被称为 videoHDR，当看到相关字眼时说
 
 老设备的像素帧格式在不同像素和帧率下，都是成对出现的，都有 420v 和 420f。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/05.png)
+![](/images/blog/05.png)
 
 ```swift
 kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange = '420v' 
@@ -166,7 +166,7 @@ kCVPixelFormatType_420YpCbCr8BiPlanarFullRange  = '420f'
 
 在 iPhone 12 后，增加了 x420 的格式 `kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange`，是 10-bit 的 YUV 420 格式。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/06.png)
+![](/images/blog/06.png)
 
 ```swift
 // 可以通过下列方法来查询支持的 10-bit 格式
@@ -211,11 +211,11 @@ func firstTenBitFormatOfDevice(device: AVCaptureDevice) -> AVCaptureDevice.Forma
 
 这个功能在 M1 芯片的 iPad Pro 设备上才可用，而且所有前置镜头都可以开启，其背后利用了 1200w 像素的超广角前置摄像头。这个功能大大提高 FaceTime 视频通话的生产力。在其他视频通话类软件中，这个功能也一样时开箱即用的。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/07.png)
+![](/images/blog/07.png)
 
 如 Skype 的视频通话界面展示，Center Stage 功能会自动打开。它就像你的摄影师一样，会在你移动时候自动调整构图，确保你的身体处在场景的正中央。而作为用户，可以通过下滑控制中心来，点击来控制这个效果是否打开。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/08.png)
+![](/images/blog/08.png)
 
 Center Stage 功能是对 App 级别生效（且记忆的）的，而不是对于某个镜头。
 
@@ -249,7 +249,7 @@ Center Stage 有几种模式（`AVCaptureDevice.CenterStageControlMode`）：
 
 所有会议类 App 都能用上的一个新功能 - Portrait。Portrait 提供浅景深效果，但不是简单的背景模糊，而是利用 Apple 神经网络来模拟真实的相机。所有配备 Apple Neural Engine（神经网络引擎）的设备（2018 年及更新的 iPhone 的 iPad 和所有 M1 的 Mac）都支持 Portrait（前置镜头）。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/09.png)
+![](/images/blog/09.png)
 
 而这个功能也有着一些局限性：
 
@@ -258,7 +258,7 @@ Center Stage 有几种模式（`AVCaptureDevice.CenterStageControlMode`）：
 
 Portrait 功能也是对 App 级别生效（且记忆的）的，但不同的是，只能由用户控制。对于 VOIP 的 iOS App，这个功能是自动打开的，如果是其他则需要通过增加 Info.plist 的值来提供。macOS 则是所有 App 都是自动打开的。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/10.png)
+![](/images/blog/10.png)
 
 所以 Portrait 的 API 都是只读的。
 
@@ -273,7 +273,7 @@ captureDevice.isPortraitEffectActive // 判断设备当前是否处在工作中
 
 Mic Modes 功能也是对 App 级别生效（且记忆的）的，且只能由用户控制的。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/11.png)
+![](/images/blog/11.png)
 
 所以 Mic Modes 的 API 也都是只读的。
 
@@ -297,7 +297,7 @@ AVCaptureDevice.showSystemUserInterface(.videoEffects)
 AVCaptureDevice.showSystemUserInterface(.microphoneModes)
 ```
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/12.png)
+![](/images/blog/12.png)
 
 ## 性能的最佳实践
 
@@ -363,7 +363,7 @@ Level：
 * `.critical`：压力接近临界值，性能受到较大影响，强烈建议调节帧率
 * `.shutdown`：压力超过临界值，`AVCaptureSession` 会自动停止避免设备过热受到影响
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/13.png)
+![](/images/blog/13.png)
 
 处理系统压力有以下几种方法：
 
@@ -396,7 +396,7 @@ Level：
 
 如果使用的是 `AVCaptureSession` 的默认处理流程且没有加入额外的缓冲区，那么整个流程就会自动尽可能采用 `IOSurface` 压缩来节省内存带宽（在支持的设备上）。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/14.png)
+![](/images/blog/14.png)
 
 如果希望手动将压缩后的 `IOSurface` 传递到 `AVCaptureVideoDataOutput` 中。由于 `IOSurface` 的物理内存布局是不透明而且可能会变的，所以：
 
@@ -406,11 +406,11 @@ Level：
 
 `AVCaptureVideoDataOutput` 支持多种 `IOSurface` 压缩格式，分别对应未压缩的像素帧格式。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/15.png)
+![](/images/blog/15.png)
 
 在 Apple 的官方示例 [AVMultiCamPiP](https://developer.apple.com/documentation/avfoundation/cameras_and_media_capture/avmulticampip_capturing_from_multiple_cameras) 中，就有可以用这个技术优化的例子。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/16.png)
+![](/images/blog/16.png)
 
 ```swift
 // 优化前

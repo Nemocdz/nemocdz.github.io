@@ -83,7 +83,7 @@ ProRaw 采用标准的 [Adobe DNG](https://helpx.adobe.com/cn/photoshop/digital-
 
 整体上，ProRaw 比普通的 Raw 在拍摄的支持上会完善不少，包括支持更多的镜头，还能带上场景信息等。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/01.png)
+![](/images/blog/01.png)
 
 ### 1. 设置 AVCaptureSesion 和 AVCaptureDevice
 
@@ -228,7 +228,7 @@ Raw 的 `PHAsset` 可能有 `alternatePhoto` 类型的 `PHAssetResource`。
 
 这是由于某些资源可能是从单反相机拷贝来的，有些单反相机拍摄的 Raw 资源包含了 JPEG 和加上 Raw。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/02.png)
+![](/images/blog/02.png)
 
 这会导致文件占用空间增加，可移植性降低，并且可能会导致用户体验混乱。
 
@@ -310,11 +310,11 @@ func getAdjustedRawImage(url: URL) -> CIImage? {
 
 比如设置不同的 `localToneMapAmount`。
 
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/03.png" style="zoom:50%;" />
+<img src="/images/blog/03.png" style="zoom:50%;" />
 
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/04.png" style="zoom:50%;" />
+<img src="/images/blog/04.png" style="zoom:50%;" />
 
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/05.png" style="zoom:50%;" />
+<img src="/images/blog/05.png" style="zoom:50%;" />
 
 ### 获得线性 Scene-Referred 图
 
@@ -331,7 +331,7 @@ let linearRawImage = rawFilter.outputImage
 
 这个线性图可以设置为其他 `CIFilter` 上的输入，来对 Scene-Referred 图进行计算，也可以使用它进行渲染。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/06.png)
+![](/images/blog/06.png)
 
 可以看到，左边是默认输出，左边太阳部分和右边天空亮度差异比较小，而线性图的差异就大了不少，更符合真实的明暗关系（真实的差异还要比记录的信息大得多），而这也给后期调整保留了更多的信息，有更大的调整空间。
 
@@ -370,9 +370,9 @@ if let caml = layer as? CAMetalLayer {
 // 在 CIRawFilter 渲染的时候设置以下参数
 rawFilter?.extendedDynamicRangeAmount = 1.0
 ```
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/07.png" style="zoom:50%;" />
+<img src="/images/blog/07.png" style="zoom:50%;" />
 
-<img src="https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/08.png" style="zoom:50%;" />
+<img src="/images/blog/08.png" style="zoom:50%;" />
 
 ## 总结
 

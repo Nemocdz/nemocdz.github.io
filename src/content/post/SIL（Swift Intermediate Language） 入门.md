@@ -12,7 +12,7 @@ draft: false
 
 <!--more-->
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208185943.png)
+![](/images/blog/20210208185943.png)
 
 Bad：
 
@@ -22,7 +22,7 @@ Bad：
 * CFG 不是在 [hot path](https://stackoverflow.com/questions/22894877/avoid-allocations-in-compiler-hot-paths-roslyn-coding-conventions/22894932#22894932) 上
 * CFG 和 IR 底层有许多重复性工作
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/20210208185843.png)
+![](/images/blog/20210208185843.png)
 
 Swift 是一门现代安全的语言
 

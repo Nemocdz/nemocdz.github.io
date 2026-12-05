@@ -37,11 +37,11 @@ for (int i = 0; i < 1000000 ; i++) {
 
 打开后发现是经典的 EXC_BAD_ACCESS 错误，以我浅薄的经验来看，这种一般是对一个已释放的内存的对象再次发送消息出现的。
 
-![屏幕快照 2017-08-25 上午1.55.50](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fivdrg9q8pj31fe022wfi.jpg)
+![屏幕快照 2017-08-25 上午1.55.50](/images/blog/006tKfTcly1fivdrg9q8pj31fe022wfi.jpg)
 
 再看看崩溃堆栈
 
-![屏幕快照 2017-08-25 上午1.53.22](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79ly1fivdrdngbdj30gw0asaba.jpg)
+![屏幕快照 2017-08-25 上午1.53.22](/images/blog/006tNc79ly1fivdrdngbdj30gw0asaba.jpg)
 
 噢，看来是对已释放的对象再次发送了 release 信息。
 

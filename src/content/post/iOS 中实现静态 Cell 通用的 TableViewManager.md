@@ -18,7 +18,7 @@ draft: false
 
 笔者结合之前 [文章](https://nemocdz.github.io/post/tableview%E5%92%8Ccollectionview%E9%80%9A%E7%94%A8datasource%E5%92%8Ccell/) 进行进一步思考，抽象出一个适合这种特点 tableView 的管理类，记录一下思路供参考。
 
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tKfTcly1fi1a1xvl8qj30p00r7ach.jpg)
+![](/images/blog/006tKfTcly1fi1a1xvl8qj30p00r7ach.jpg)
 
 ## 关于 TableViewDatasource 的思考
 

@@ -17,7 +17,7 @@ draft: false
 <!--more-->
 
 点击 Button 弹出 Picker，并改变指定 Label 的值，效果如下图所示。
-![](https://image-1252104468.cos.ap-guangzhou.myqcloud.com/blog/006tNc79gw1f9wp3v4z00g30ku112agf.gif)
+![](/images/blog/006tNc79gw1f9wp3v4z00g30ku112agf.gif)
 最终目的是在 ViewController 中 Button 的 Event Reponse 中调用封装好的库的方法进行传值及操作。
 
 ```objectivec
