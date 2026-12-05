@@ -58,3 +58,11 @@ export function excerpt(p: Post, max = 120) {
     .trim();
   return plain.length > max ? plain.slice(0, max) + '…' : plain;
 }
+
+/** 作者的结构化数据，首页和文章页共用 */
+export const PERSON = {
+  '@type': 'Person',
+  name: SITE.author,
+  url: 'https://nemocdz.github.io/about/',
+  sameAs: [SITE.github, SITE.x],
+};

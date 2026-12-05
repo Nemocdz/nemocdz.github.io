@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { CATEGORIES, excerpt, fmtDate, getPosts, isLegacy, postUrl, readingStats, type Post } from '../../lib/site';
+import { CATEGORIES, PERSON, excerpt, fmtDate, getPosts, isLegacy, postUrl, readingStats, type Post } from '../../lib/site';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -27,6 +27,23 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const { chars, minutes } = readingStats(post.body);
 const cat = post.data.categories[0];
 const legacy = isLegacy(post);
+const ogImage = `/og/${post.id}.png`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: excerpt(post),
+  datePublished: post.data.date.toISOString(),
+  dateModified: post.data.date.toISOString(),
+  inLanguage: 'zh-CN',
+  url: new URL(target, Astro.site).href,
+  mainEntityOfPage: new URL(target, Astro.site).href,
+  image: new URL(ogImage, Astro.site).href,
+  author: PERSON,
+  ...(cat ? { articleSection: CATEGORIES[cat].title } : {}),
+  ...(post.data.keywords?.length ? { keywords: post.data.keywords.join(', ') } : {}),
+  wordCount: chars,
+};
 ---
 {redirect ? (
   <html lang="zh-CN">
@@ -40,7 +57,7 @@ const legacy = isLegacy(post);
     <body><a href={target}>{post.data.title}</a></body>
   </html>
 ) : (
-  <Base title={post.data.title} description={excerpt(post)} nav="posts">
+  <Base title={post.data.title} description={excerpt(post)} nav="posts" image={ogImage} published={post.data.date} jsonLd={jsonLd}>
     <article class="article">
       <header>
         <span class="label">

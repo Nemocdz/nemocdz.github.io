@@ -30,6 +30,7 @@
 - 四个栏目：`agent` Agent 工程，`data` 数据与口径，`tools` 工具与工作流，`photo` 摄影与数码。栏目定义在 `src/lib/categories.ts`。
 - 摘要：Markdown 用 `<!--more-->` 分隔；MDX 不支持 HTML 注释，写 `description`。
 - 连载文章加 `toBeContinued: true`，结尾显示「To Be Continued」。
+- 每篇文章构建时自动生成分享卡片 `/og/<slug>.png`（`src/lib/og.ts`）。卡片字体是思源宋体子集（`src/assets/fonts/og-serif-sc.ttf`，GB2312 加现有标题用字），标题里有子集外的生僻字时卡片上会缺字：先看一眼 `dist/og/<slug>.png`，缺字就用 fontTools 从 Noto Serif SC 重新截子集，把新字加进去。
 - 稿子来自 agent-brain 时，以 Brain 里陈丹子确认过可以公开的版本为准，不自行补充内部名称、未公开的数字或别人的信息。
 
 ## 3. 图片
@@ -66,7 +67,8 @@ pnpm astro check  # 0 errors
 - 新页面 200，栏目页和首页出现了新文章。
 - 新文章的图片逐张 200。
 - 任取一个旧链接（如 `/post/afnetworking的漂亮细节/`）仍跳到新地址。
-- `/rss.xml` 有新条目；搜索页能搜到新文章的标题词（索引加载需要几秒）。
+- `/rss.xml` 有新条目（全文输出，最近 20 篇）；搜索页能搜到新文章的标题词（索引加载需要几秒）。
+- `/og/<slug>.png` 能打开，标题不缺字。
 - Actions 运行成功：`gh run list --limit 1`。
 
 ## 7. 常用命令

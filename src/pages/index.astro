@@ -1,12 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
-import { CATEGORIES, CATEGORY_KEYS, getPosts } from '../lib/site';
+import { CATEGORIES, CATEGORY_KEYS, PERSON, SITE, getPosts } from '../lib/site';
 
 const posts = await getPosts();
 const counts = Object.fromEntries(CATEGORY_KEYS.map((k) => [k, posts.filter((p) => p.data.categories.includes(k)).length]));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.title,
+  url: 'https://nemocdz.github.io/',
+  description: SITE.description,
+  inLanguage: 'zh-CN',
+  author: PERSON,
+};
 ---
-<Base>
+<Base jsonLd={jsonLd}>
   <section class="hero">
     <div>
       <p class="label">AI AGENT ENGINEER · SINCE 2018</p>
