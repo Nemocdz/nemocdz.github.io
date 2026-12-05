@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="搜索" nav="search" description="搜索全部文章。">
+  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <div class="page-head"><div><span class="label">SEARCH</span><h1>搜索</h1><p>搜标题和正文。</p></div></div>
+  <div id="search" class="search-box"></div>
+  <noscript><p>搜索需要开启 JavaScript。也可以在<a href="/archives/">文章</a>页按年份找。</p></noscript>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    if (window.PagefindUI) {
+      new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true, translations: { placeholder: '搜点什么' } });
+    } else {
+      document.getElementById('search').textContent = '搜索索引在构建后生成，开发模式下不可用。';
+    }
+  </script>
+</Base>

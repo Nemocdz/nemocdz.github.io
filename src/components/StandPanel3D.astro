@@ -1,0 +1,156 @@
+---
+/**
+ * 3D 替身面板：六项评级拉成一个可拖动旋转的六棱体。
+ * 默认显示静态 SVG；进入视口且支持 WebGL 时才按需加载 three.js 替换成 3D。
+ */
+interface Props { stats: [string, 'A' | 'B' | 'C' | 'D' | 'E'][]; name: string }
+const { stats, name } = Astro.props;
+const score = { A: 5, B: 4, C: 3, D: 2, E: 1 } as const;
+const values = stats.map(([, g]) => score[g]);
+const pt = (i: number, r: number) => {
+  const a = (Math.PI * 2 * i) / stats.length - Math.PI / 2;
+  return [100 + Math.cos(a) * r, 100 + Math.sin(a) * r];
+};
+const ring = (r: number) => stats.map((_, i) => pt(i, r).join(',')).join(' ');
+const shape = values.map((v, i) => pt(i, v * 15).join(',')).join(' ');
+---
+<figure class="stand3d" data-stats={JSON.stringify(stats)}>
+  <div class="stage">
+    <svg viewBox="0 0 200 200" role="img" aria-label={`${name}的替身面板：${stats.map(([k, g]) => `${k}${g}`).join('，')}`}>
+      {[1, 2, 3, 4, 5].map((n) => <polygon points={ring(n * 15)} fill="none" stroke="currentColor" stroke-opacity=".15" />)}
+      <polygon points={shape} fill="var(--stand)" fill-opacity=".3" stroke="var(--stand)" stroke-width="1.5" />
+      {stats.map(([k, g], i) => {
+        const [x, y] = pt(i, 90);
+        return <text x={x} y={y} text-anchor="middle" dominant-baseline="middle" font-size="9" fill="currentColor">{k} {g}</text>;
+      })}
+    </svg>
+  </div>
+  <figcaption class="meta"><span>{name} · 替身面板</span><span class="hint">静态图</span></figcaption>
+</figure>
+
+<style>
+  .stand3d { margin: 2.5rem 0; }
+  .stage { position: relative; aspect-ratio: 4 / 3; border: 1px solid var(--rule); border-radius: 6px; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; cursor: grab; }
+  .stage svg { inline-size: min(80%, 22rem); color: var(--ink); }
+  .stage canvas { position: absolute; inset: 0; inline-size: 100% !important; block-size: 100% !important; }
+  .stage :global(.lbl) { position: absolute; font: .75rem var(--mono); color: var(--ink); translate: -50% -50%; pointer-events: none; white-space: nowrap; }
+  .stage :global(.lbl b) { color: var(--stand); }
+</style>
+
+<script>
+  const GRADE = { A: 5, B: 4, C: 3, D: 2, E: 1 } as const;
+  type Grade = keyof typeof GRADE;
+
+  function webglOk() {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  }
+
+  async function mount(fig: HTMLElement) {
+    const stage = fig.querySelector<HTMLElement>('.stage')!;
+    const stats = JSON.parse(fig.dataset.stats!) as [string, Grade][];
+    const THREE = await import('three');
+    // CSS 变量是 light-dark()/oklch()，three.js 不认；借 2D canvas 把计算后的颜色转成 sRGB
+    const toThree = (cssVar: string) => {
+      const probe = document.createElement('i');
+      probe.style.color = `var(${cssVar})`;
+      fig.append(probe);
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      ctx.fillStyle = getComputedStyle(probe).color;
+      probe.remove();
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+    };
+    const standColor = toThree('--stand');
+    const inkColor = toThree('--ink');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 4 / 3, 0.1, 100);
+    camera.position.set(0, 4.2, 9);
+    camera.lookAt(0, 0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(3, 6, 4);
+    scene.add(key);
+
+    const group = new THREE.Group();
+    scene.add(group);
+    const n = stats.length;
+    const corner = (i: number, r: number) => {
+      const a = (Math.PI * 2 * i) / n;
+      return new THREE.Vector2(Math.sin(a) * r, Math.cos(a) * r);
+    };
+    // 底盘的五圈网格
+    for (let lv = 1; lv <= 5; lv++) {
+      const pts = Array.from({ length: n + 1 }, (_, i) => { const v = corner(i % n, lv * 0.6); return new THREE.Vector3(v.x, 0, v.y); });
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: inkColor, transparent: true, opacity: 0.18 }));
+      group.add(line);
+    }
+    // 评级拉成棱柱：每项越高，那个角越远、越高
+    const shape = new THREE.Shape(stats.map(([, g], i) => corner(i, GRADE[g] * 0.6)));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 });
+    // 绕 X 转 +90°，让形状的 y 落到 +z，和底盘网格、标签同一朝向；挤出方向朝下，再整体抬到底盘上
+    geo.rotateX(Math.PI / 2);
+    geo.translate(0, 0.55, 0);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: standColor, roughness: 0.45, metalness: 0.15, transparent: true, opacity: 0.88 }));
+    group.add(mesh);
+    group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: standColor })));
+
+    // 标签用 HTML 叠在画布上，跟着顶点投影走
+    const labels = stats.map(([k, g], i) => {
+      const el = document.createElement('span');
+      el.className = 'lbl';
+      el.innerHTML = `${k} <b>${g}</b>`;
+      stage.append(el);
+      const v = corner(i, 3.9);
+      return { el, pos: new THREE.Vector3(v.x, 0.6, v.y) };
+    });
+
+    stage.querySelector('svg')?.remove();
+    stage.prepend(renderer.domElement);
+    fig.querySelector('.hint')!.textContent = '拖动旋转';
+
+    const resize = () => {
+      const { width, height } = stage.getBoundingClientRect();
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    let drag: number | null = null;
+    let spin = 0.004;
+    stage.addEventListener('pointerdown', (e) => { drag = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing'; });
+    stage.addEventListener('pointermove', (e) => { if (drag === null) return; group.rotation.y += (e.clientX - drag) * 0.01; drag = e.clientX; });
+    stage.addEventListener('pointerup', () => { drag = null; stage.style.cursor = ''; });
+
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
+    const tmp = new THREE.Vector3();
+    renderer.setAnimationLoop(() => {
+      if (!visible) return;
+      if (drag === null && !reduce.matches) group.rotation.y += spin;
+      renderer.render(scene, camera);
+      const { width, height } = stage.getBoundingClientRect();
+      for (const l of labels) {
+        tmp.copy(l.pos).applyMatrix4(group.matrixWorld).project(camera);
+        l.el.style.left = `${((tmp.x + 1) / 2) * width}px`;
+        l.el.style.top = `${((1 - tmp.y) / 2) * height}px`;
+      }
+    });
+  }
+
+  for (const fig of document.querySelectorAll<HTMLElement>('.stand3d')) {
+    if (!webglOk()) continue;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      mount(fig).catch((err) => console.warn('3D 替身面板加载失败，保留静态图', err));
+    }, { rootMargin: '200px' });
+    io.observe(fig);
+  }
+</script>

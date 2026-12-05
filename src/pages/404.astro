@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { STANDS } from '../lib/stands';
+---
+<Base title="页面不存在" noindex>
+  <section class="zawarudo">
+    <Image class="avatar" src={STANDS.part6.img} alt="皱着眉的白金之星（第六部）" width={256} height={256} />
+    <p class="label">404 · ZA WARUDO</p>
+    <h1>ザ・ワールド！<br /><span>时间停止了。</span></h1>
+    <p>这一页不存在，或者已经搬走了。可以回<a href="/">首页</a>，或者<a href="/search/">搜一下</a>。</p>
+  </section>
+</Base>

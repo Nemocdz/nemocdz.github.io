@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { CATEGORIES, excerpt, fmtDate, getPosts, isLegacy, postUrl, readingStats, type Post } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const pages = posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+  // Hugo 时代的旧 slug 写法，生成跳转页到现在的地址
+  const redirects = posts.flatMap((post) =>
+    post.data.aliases.map((a) => ({
+      params: { slug: a.replace(/^\/post\//, '').replace(/\/$/, '') },
+      props: { post, redirect: true },
+    })),
+  );
+  return [...pages, ...redirects];
+}
+
+interface Props { post: Post; newer?: Post; older?: Post; redirect?: boolean }
+const { post, newer, older, redirect } = Astro.props;
+const target = postUrl(post);
+const { Content, headings } = redirect ? { Content: null, headings: [] } : await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const { chars, minutes } = readingStats(post.body);
+const cat = post.data.categories[0];
+const legacy = isLegacy(post);
+---
+{redirect ? (
+  <html lang="zh-CN">
+    <head>
+      <meta charset="utf-8" />
+      <title>{post.data.title}</title>
+      <link rel="canonical" href={new URL(target, Astro.site)} />
+      <meta name="robots" content="noindex" />
+      <meta http-equiv="refresh" content={`0; url=${target}`} />
+    </head>
+    <body><a href={target}>{post.data.title}</a></body>
+  </html>
+) : (
+  <Base title={post.data.title} description={excerpt(post)} nav="posts">
+    <article class="article">
+      <header>
+        <span class="label">
+          {cat ? <a href={`/categories/${cat}/`}>{CATEGORIES[cat].num} · {CATEGORIES[cat].title}</a> : legacy ? '旧文存档' : '随笔'}
+        </span>
+        <h1>{post.data.title}</h1>
+        <div class="exif meta">
+          <span data-k="DATE">{fmtDate(post.data.date)}</span>
+          <span data-k="READ">{minutes} MIN</span>
+          <span data-k="WORDS">{chars.toLocaleString('en-US')}</span>
+        </div>
+      </header>
+      {toc.length >= 3 && (
+        <nav class="toc" aria-label="目录">
+          <span class="label">CONTENTS</span>
+          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <div class="prose" data-pagefind-body>
+        {legacy && <p class="legacy">这是 {post.data.date.getFullYear()} 年做移动端时写的旧文，部分内容可能已经过时。</p>}
+        {Content && <Content />}
+        {post.data.toBeContinued && <p class="tbc">To Be Continued</p>}
+      </div>
+      <nav class="post-nav" aria-label="上一篇和下一篇">
+        {older ? <a href={postUrl(older)}><span class="meta">← 更早</span><span>{older.data.title}</span></a> : <span />}
+        {newer ? <a href={postUrl(newer)}><span class="meta">更新 →</span><span>{newer.data.title}</span></a> : <span />}
+      </nav>
+    </article>
+  </Base>
+)}

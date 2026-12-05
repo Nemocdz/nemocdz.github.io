@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { CATEGORIES, CATEGORY_KEYS, getPosts, type CategoryKey } from '../../lib/site';
+import { CATEGORY_STAND, STANDS } from '../../lib/stands';
+
+export function getStaticPaths() {
+  return CATEGORY_KEYS.map((cat) => ({ params: { cat } }));
+}
+const cat = Astro.params.cat as CategoryKey;
+const meta = CATEGORIES[cat];
+const stand = STANDS[CATEGORY_STAND[cat]];
+const posts = (await getPosts()).filter((p) => p.data.categories.includes(cat));
+---
+<Base title={meta.title} description={meta.description} nav="categories">
+  <div class="page-head">
+    <div>
+      <span class="label">COLUMN {meta.num}</span>
+      <h1>{meta.title}</h1>
+      <p>{meta.description}</p>
+    </div>
+    <Image class="avatar" src={stand.img} alt={`${stand.name}（${stand.form}）`} width={176} height={176} />
+  </div>
+  <PostList posts={posts} empty="这一栏还在筹备，第一篇快写好了。" />
+</Base>

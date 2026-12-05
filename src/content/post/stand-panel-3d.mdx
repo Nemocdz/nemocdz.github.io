@@ -1,0 +1,30 @@
+---
+title: "在博客里放一个 three.js 场景：3D 替身面板"
+date: 2026-12-05T18:00:00+08:00
+draft: true
+categories: ["tools"]
+toBeContinued: true
+description: "验证博客扩展方式的草稿：在 MDX 文章里嵌一个按需加载的 three.js 场景。"
+---
+import StandPanel3D from '../../components/StandPanel3D.astro';
+
+这是一篇验证扩展方式的草稿，不会发布。正文是 MDX，可以直接引入组件。
+
+## 怎么嵌
+
+文章写成 `.mdx`，顶部 `import` 组件，正文里像写标签一样放进去：
+
+```mdx
+import StandPanel3D from '../../components/StandPanel3D.astro';
+
+<StandPanel3D name="白金之星" stats={[['破坏力', 'C'], ['速度', 'A'], ...]} />
+```
+
+<StandPanel3D name="白金之星" stats={[['破坏力', 'C'], ['速度', 'A'], ['射程', 'A'], ['持久力', 'A'], ['精密度', 'B'], ['成长性', 'A']]} />
+
+## 加载策略
+
+- 默认先渲染一张静态 SVG，不支持 WebGL 的浏览器就停在这里。
+- 组件滚到视口附近才动态加载 three.js，其他页面一个字节都不多。
+- 系统开了「减少动态效果」时不自动旋转，仍然可以拖。
+- 滚出视口后暂停渲染，不在后台空转。

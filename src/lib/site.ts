@@ -1,0 +1,60 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+export { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from './categories';
+
+export const SITE = {
+  title: 'Nemocdz',
+  author: 'Nemocdz',
+  description: 'AI Agent 方向的工程师。写 Agent 工程、数据口径、工具与工作流，也写摄影和数码。',
+  since: 2016,
+  github: 'https://github.com/Nemocdz',
+  x: 'https://x.com/Nemocdz',
+  email: 'nemocdz@gmail.com',
+  verification: {
+    'google-site-verification': 'ew6In8Dh7Hjg0Eozgh-VpZHVNe83XRZVOGwQSSAbrfw',
+    'msvalidate.01': '42FB873348345E1A196D7F595FFB7126',
+    'baidu-site-verification': 't6ukG5250x',
+    sogou_site_verification: 'YPqjjJgiSh',
+    '360-site-verification': '699b5919746ff9568f6484fcec29f386',
+  },
+};
+
+export type Post = CollectionEntry<'post'>;
+
+/** 2023 年以前是移动端时期的旧文，页面上标「旧文」并提示可能过时 */
+export const LEGACY_BEFORE = new Date('2023-01-01T00:00:00+08:00');
+export const isLegacy = (p: Post) => p.data.date < LEGACY_BEFORE;
+
+export async function getPosts() {
+  const all = await getCollection('post', ({ data }) => (import.meta.env.PROD ? !data.draft : true));
+  return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+export const postUrl = (p: Post) => `/post/${p.id}/`;
+
+export const fmtDate = (d: Date) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(d);
+
+/** 中文按 400 字/分钟、英文按 200 词/分钟估算，代码块不计 */
+export function readingStats(body = '') {
+  const text = body.replace(/```[\s\S]*?```/g, '');
+  const cjk = (text.match(/[㐀-鿿]/g) ?? []).length;
+  const words = (text.replace(/[㐀-鿿]/g, ' ').match(/[A-Za-z0-9_]+/g) ?? []).length;
+  return { chars: cjk + words, minutes: Math.max(1, Math.round(cjk / 400 + words / 200)) };
+}
+
+/** 列表和 meta description 用：取 <!--more--> 之前或正文开头，去掉 Markdown 记号 */
+export function excerpt(p: Post, max = 120) {
+  if (p.data.description) return p.data.description;
+  const body = p.body ?? '';
+  const head = body.split('<!--more-->')[0];
+  const plain = head
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^(import|export) .*$/gm, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[#>*_`|-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length > max ? plain.slice(0, max) + '…' : plain;
+}

@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import '../styles/global.css';
+import { SITE } from '../lib/site';
+import { STANDS } from '../lib/stands';
+
+interface Props {
+  title?: string;
+  description?: string;
+  nav?: 'posts' | 'categories' | 'about' | 'search';
+  noindex?: boolean;
+}
+const { title, description = SITE.description, nav, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.description.split('。')[0]}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+const links = [
+  { key: 'posts', href: '/archives/', label: '文章' },
+  { key: 'categories', href: '/categories/', label: '栏目' },
+  { key: 'about', href: '/about/', label: '关于' },
+  { key: 'search', href: '/search/', label: '搜索' },
+] as const;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@Nemocdz" />
+    {Object.entries(SITE.verification).map(([name, content]) => <meta name={name} content={content} />)}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <div class="wrap">
+      <header class="top">
+        <a class="mark" href="/">{SITE.title}</a>
+        <nav aria-label="主导航">
+          {links.map((l) => <a href={l.href} aria-current={nav === l.key ? 'page' : undefined}>{l.label}</a>)}
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </header>
+      <main id="main">
+        <slot />
+      </main>
+      <footer>
+        <a class="stand-foot" href="/about/#stand">
+          <Image class="avatar" src={STANDS.classic.img} alt="" width={64} height={64} />
+          <span>替身：<b>白金之星</b></span>
+        </a>
+        <div class="links meta">
+          <span>© {SITE.since}–{year} NEMOCDZ</span>
+          <a href={SITE.github}>GITHUB</a>
+          <a href={SITE.x}>X</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

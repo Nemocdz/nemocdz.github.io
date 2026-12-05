@@ -1,0 +1,22 @@
+---
+import { CATEGORIES, fmtDate, isLegacy, postUrl, type Post } from '../lib/site';
+interface Props { posts: Post[]; empty?: string }
+const { posts, empty = '这里还没有文章。' } = Astro.props;
+---
+<ol class="list">
+  {posts.length === 0 && <li class="empty">{empty}</li>}
+  {posts.map((p) => {
+    const cat = p.data.categories[0];
+    return (
+      <li>
+        <span class="meta">{fmtDate(p.data.date)}</span>
+        <a href={postUrl(p)}>{p.data.title}</a>
+        {cat ? (
+          <span class="tag new">{CATEGORIES[cat].num} {CATEGORIES[cat].title}</span>
+        ) : isLegacy(p) ? (
+          <span class="tag">旧文</span>
+        ) : null}
+      </li>
+    );
+  })}
+</ol>

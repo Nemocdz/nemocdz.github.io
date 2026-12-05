@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/site';
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))];
+---
+<Base title="文章" nav="posts" description="全部文章，按年份排列。">
+  <div class="page-head"><div><span class="label">ARCHIVE · {posts.length} POSTS</span><h1>文章</h1><p>全部文章，按年份排列。2023 年以前的是做移动端时写的旧文。</p></div></div>
+  {years.map((y) => {
+    const list = posts.filter((p) => p.data.date.getFullYear() === y);
+    return (
+      <section>
+        <h2 class="year">{y}<span class="meta">{list.length} 篇</span></h2>
+        <PostList posts={list} />
+      </section>
+    );
+  })}
+</Base>

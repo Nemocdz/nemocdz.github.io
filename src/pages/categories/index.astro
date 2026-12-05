@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CATEGORIES, CATEGORY_KEYS, getPosts } from '../../lib/site';
+const posts = await getPosts();
+const legacy = posts.filter((p) => p.data.categories.length === 0).length;
+---
+<Base title="栏目" nav="categories" description="四个栏目：Agent 工程、数据与口径、工具与工作流、摄影与数码。">
+  <div class="page-head"><div><span class="label">COLUMNS</span><h1>栏目</h1><p>按主题分成四栏。2023 年以前的 iOS / Swift 旧文不归栏目，在<a href="/archives/">文章</a>里按年份能找到。</p></div></div>
+  <div class="cols">
+    {CATEGORY_KEYS.map((k) => {
+      const n = posts.filter((p) => p.data.categories.includes(k)).length;
+      return (
+        <a class="col" href={`/categories/${k}/`}>
+          <span class="num">{CATEGORIES[k].num}</span>
+          <h3>{CATEGORIES[k].title}</h3>
+          <p>{CATEGORIES[k].description}</p>
+          <span class="meta">{n ? `${n} 篇` : '筹备中'}</span>
+        </a>
+      );
+    })}
+  </div>
+  <p class="meta" style="margin-top:2rem">另有旧文 {legacy} 篇</p>
+</Base>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { CATEGORIES, CATEGORY_KEYS, getPosts } from '../lib/site';
+
+const posts = await getPosts();
+const counts = Object.fromEntries(CATEGORY_KEYS.map((k) => [k, posts.filter((p) => p.data.categories.includes(k)).length]));
+---
+<Base>
+  <section class="hero">
+    <div>
+      <p class="label">AI AGENT ENGINEER · SINCE 2018</p>
+      <h1>做 Agent 的工程师，<br />拍照，打 JRPG，<em>折腾数码</em>。</h1>
+      <p>2018 年起做移动端和后端，现在做 Agent 产品和工作流自动化。日常写代码、查数据，调度一组 Agent 替自己干活。这里记下做事时验证过的方法。</p>
+    </div>
+    <dl class="spec">
+      <div><dt>方向</dt><dd>Agent 产品 · 工作流自动化</dd></div>
+      <div><dt>器材</dt><dd>理光 GR · 富士</dd></div>
+      <div><dt>游戏</dt><dd>JRPG，全清型</dd></div>
+      <div><dt>消费</dt><dd>标准品买便宜的，非标品买贵的</dd></div>
+      <div><dt>信条</dt><dd>不让错误的数据流向下游，不把错误掩盖起来</dd></div>
+    </dl>
+  </section>
+
+  <div class="section-head" id="columns"><h2>写什么</h2><span class="label">4 COLUMNS</span></div>
+  <div class="cols">
+    {CATEGORY_KEYS.map((k) => (
+      <a class="col" href={`/categories/${k}/`}>
+        <span class="num">{CATEGORIES[k].num}</span>
+        <h3>{CATEGORIES[k].title}</h3>
+        <p>{CATEGORIES[k].description}</p>
+        <span class="meta">{counts[k] ? `${counts[k]} 篇` : '筹备中'}</span>
+      </a>
+    ))}
+  </div>
+
+  <div class="section-head"><h2>最近</h2><span class="label">{posts.length} POSTS</span></div>
+  <PostList posts={posts.slice(0, 8)} />
+  <a class="more" href="/archives/">全部文章 →</a>
+</Base>

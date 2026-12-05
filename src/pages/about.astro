@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+import { SP_FULLBODY, STANDS } from '../lib/stands';
+
+// 替身面板：致敬 JOJO 的六项评级，数值是草稿，随时改
+const stats = [
+  ['破坏力', 'C'],
+  ['速度', 'A'],
+  ['射程', 'A'],
+  ['持久力', 'A'],
+  ['精密度', 'B'],
+  ['成长性', 'A'],
+] as const;
+const dex = Object.values(STANDS);
+---
+<Base title="关于" nav="about" description="Nemocdz，AI Agent 方向的工程师，摄影爱好者，JRPG 全清型玩家。">
+  <article class="article">
+    <header>
+      <span class="label">ABOUT</span>
+      <h1>关于</h1>
+    </header>
+    <div class="prose">
+      <p>我是 Nemocdz，AI Agent 方向的工程师。2018 年起做移动端和后端，现在做 Agent 产品和工作流自动化。日常写代码、查数据，调度一组 Agent 替自己干活。</p>
+      <p>工作以外，我是重度摄影爱好者，常用理光 GR 和富士相机；JRPG 打一款就全清一款；喜欢折腾数码产品。</p>
+
+      <h2>这里写什么</h2>
+      <ul>
+        <li><strong>Agent 工程</strong>：多 Agent 协作、验证与评审、上下文与缓存、工具调用。</li>
+        <li><strong>数据与口径</strong>：一个指标为什么变了、统计口径的坑、广告投放的数据分析。</li>
+        <li><strong>工具与工作流</strong>：自建命令行工具、自动化、终端与效率工具。</li>
+        <li><strong>摄影与数码</strong>：器材取舍、工作流、实拍判断。</li>
+      </ul>
+      <p>2023 年以前的文章大多是 iOS 和 Swift，写于做移动端的那几年，留作存档。</p>
+
+      <h2>两条信条</h2>
+      <ul>
+        <li>不让错误的数据流向下游，不把错误掩盖起来。</li>
+        <li>标准品买便宜的，非标品买贵的。</li>
+      </ul>
+
+      <h2 id="stand">我的替身</h2>
+      <p>替我干活的那组 Agent，统称白金之星。</p>
+      <div class="stand">
+        <Image src={SP_FULLBODY} alt="白金之星 SP·001：南方公园画风，紫色皮肤、金色头饰，一手咖啡一手叉腰，挂着工牌" width={352} />
+        <div>
+          <h3>白金之星<small>SP·001</small></h3>
+          <p class="meta">本体：NEMOCDZ · 类型：近距离？远程？都有</p>
+          <dl class="stats">
+            {stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
+      </div>
+      <ul class="dex" aria-label="替身图鉴">
+        {dex.map((s) => (
+          <li>
+            <Image class="avatar" src={s.img} alt={`${s.name}${s.form ? `（${s.form}）` : ''}`} width={144} height={144} />
+            <span>{s.name}{s.form && <><br />{s.form}</>}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2>联系</h2>
+      <ul>
+        <li>GitHub：<a href={SITE.github}>Nemocdz</a></li>
+        <li>X：<a href={SITE.x}>@Nemocdz</a></li>
+        <li>邮件：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      </ul>
+    </div>
+  </article>
+</Base>
