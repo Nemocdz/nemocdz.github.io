@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/tableview内嵌套collectionview动态高度的实现类似表单或图片分享界面/"
 title: "TableView 内嵌套 CollectionView 动态高度的实现（表单或图片分享）"
 keywords:
 - UITableView

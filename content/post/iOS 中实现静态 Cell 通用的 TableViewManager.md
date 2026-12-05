@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/ios中实现静态cell通用的tableviewmanager/"
 title: "iOS 中实现静态 Cell 通用的 TableViewManager"
 keywords:
 - UITableView

@@ -1,4 +1,8 @@
 ---
+aliases:
+- "/post/ios中封装一个自定义uipickerview/"
+- "/post/ios中封装一个自定义uipickerviewbutton篇/"
+- "/post/ios中简单封装自定义pickerview/"
 title: "iOS 中简单封装自定义 PickerView"
 keywords:
 - UIPickerView

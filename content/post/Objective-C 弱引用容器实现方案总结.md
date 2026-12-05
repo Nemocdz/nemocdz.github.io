@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/objective-c弱引用容器实现方案总结/"
 title: "Objective-C 弱引用容器实现方案总结"
 keywords:
 - Objective-C

@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/tableview和collectionview通用datasource和cell/"
 title: "TableView 和 CollectionView 通用的 DataSource 和 Cell"
 keywords:
 - UITableView

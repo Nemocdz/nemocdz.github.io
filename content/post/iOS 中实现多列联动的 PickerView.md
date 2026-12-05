@@ -1,4 +1,7 @@
 ---
+aliases:
+- "/post/ios中实现一个小巧的多列联动的pickerview/"
+- "/post/ios中实现多列联动的pickerview/"
 title: "iOS 中实现多列联动的 PickerView"
 keywords:
 - UIPickerView

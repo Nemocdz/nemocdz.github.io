@@ -1,4 +1,7 @@
 ---
+aliases:
+- "/post/ios中实现一个支持小数的星星评分组件/"
+- "/post/ios中实现支持小数的星星评分组件/"
 title: "iOS 中实现支持小数的星星评分组件"
 keywords:
 - start

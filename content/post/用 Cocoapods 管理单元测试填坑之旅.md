@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/用cocoapods管理单元测试填坑之旅/"
 title: "用 Cocoapods 管理单元测试填坑之旅"
 keywords:
 - Cocoapods

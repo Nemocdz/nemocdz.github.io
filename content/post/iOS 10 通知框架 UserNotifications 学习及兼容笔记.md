@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/ios10通知框架usernotifications学习及兼容笔记/"
 title: "iOS 10 通知框架 UserNotifications 学习及兼容笔记"
 keywords:
 - WWDC2016

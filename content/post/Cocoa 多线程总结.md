@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/cocoa多线程总结/"
 title: "Cocoa 多线程总结"
 keyworks:
 - 多线程

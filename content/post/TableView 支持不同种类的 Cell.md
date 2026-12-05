@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/tableview支持不同种类的cell/"
 title: "TableView 支持不同种类的 Cell"
 keywords:
 - UITableView

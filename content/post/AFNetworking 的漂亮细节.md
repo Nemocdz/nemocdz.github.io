@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/afnetworking的漂亮细节/"
 title: "AFNetworking 的漂亮细节"
 keywords:
 - AFNetworking

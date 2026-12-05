@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/ios中实现仿snapseed的照片选择器/"
 title: "iOS 中实现仿 Snapseed 的照片选择器"
 keywords:
 - Snapseed

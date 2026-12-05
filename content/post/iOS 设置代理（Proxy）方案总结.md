@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/ios设置代理proxy方案总结/"
 title: "iOS 设置代理（Proxy）方案总结"
 keywords:
 - proxy

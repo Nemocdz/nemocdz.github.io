@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/再谈objective-c弱引用容器的实现-关联对象实现weak/"
 title: "再谈 Objective-C 弱引用容器的实现-关联对象实现 weak"
 keywords:
 - Objective-C

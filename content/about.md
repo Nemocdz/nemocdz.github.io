@@ -1,9 +1,6 @@
 ---
 title: "关于"
 date: "2017-09-02"
-layout: "about"
-menu: "main"
-weight: 20
 comments: false
 ---
 

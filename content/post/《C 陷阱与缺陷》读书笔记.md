@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/c陷阱与缺陷读书笔记/"
 title: "《C 陷阱与缺陷》读书笔记"
 date: 2017-07-13T01:28:13+08:00
 draft: false

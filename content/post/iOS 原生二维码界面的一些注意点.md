@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/ios原生二维码界面的一些注意点/"
 title: "iOS 原生二维码界面开发的一些注意点"
 keywords:
 - 二维码

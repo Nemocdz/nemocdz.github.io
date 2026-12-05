@@ -1,4 +1,7 @@
 ---
+aliases:
+- "/post/ios中实现原生的二维码扫描界面/"
+- "/post/ios实现原生的二维码扫描界面/"
 title: "iOS 中实现原生的二维码扫描界面"
 keywords:
 - 二维码

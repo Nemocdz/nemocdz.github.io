@@ -1,4 +1,7 @@
 ---
+aliases:
+- "/post/从一道网易面试题浅谈objective-c线程安全/"
+- "/post/从一道网易面试题浅谈oc线程安全/"
 title: "从一道网易面试题浅谈 Objective-C 线程安全"
 keywords:
 - 线程安全

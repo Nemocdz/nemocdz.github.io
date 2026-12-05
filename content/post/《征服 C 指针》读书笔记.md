@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/征服c指针读书笔记/"
 title: "《征服 C 指针》读书笔记"
 date: 2017-08-21T01:35:21+08:00
 draft: false

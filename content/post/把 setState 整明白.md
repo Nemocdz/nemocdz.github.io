@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/把setstate整明白/"
 title: "把 setState 整明白"
 date: 2018-08-06T11:17:00+08:00
 keywords:

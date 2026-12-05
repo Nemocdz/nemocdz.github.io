@@ -1,4 +1,6 @@
 ---
+aliases:
+- "/post/ios中权限封装小tips和监测相册变化/"
 title: "iOS 中权限小 Tips 和监测相册变化"
 keywords:
 - Photos
