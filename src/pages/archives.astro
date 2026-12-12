@@ -10,7 +10,7 @@ const years = [...new Set(posts.map((p) => p.data.date.getFullYear()))];
   {years.map((y) => {
     const list = posts.filter((p) => p.data.date.getFullYear() === y);
     return (
-      <section>
+      <section id={y === years.find(year => year < 2023) ? 'legacy' : undefined}>
         <h2 class="year">{y}<span class="meta">{list.length} 篇</span></h2>
         <PostList posts={list} />
       </section>

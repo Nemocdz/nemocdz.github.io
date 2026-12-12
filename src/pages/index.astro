@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
-import { CATEGORIES, CATEGORY_KEYS, PERSON, SITE, getPosts } from '../lib/site';
+import { CATEGORIES, CATEGORY_KEYS, PERSON, SITE, isLegacy, getPosts } from '../lib/site';
 
+import { featuredIds } from '../lib/selection';
 const posts = await getPosts();
+const recent = posts.filter(p => !isLegacy(p)).slice(0, 6);
+const featured = featuredIds.flatMap(id => posts.filter(p => p.id === id && !p.data.draft));
+const legacy = posts.filter(isLegacy);
 const counts = Object.fromEntries(CATEGORY_KEYS.map((k) => [k, posts.filter((p) => p.data.categories.includes(k)).length]));
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -16,6 +20,7 @@ const jsonLd = {
 };
 ---
 <Base jsonLd={jsonLd}>
+  <div class="home">
   <section class="hero">
     <div>
       <p class="label">AI AGENT ENGINEER · SINCE 2018</p>
@@ -31,6 +36,18 @@ const jsonLd = {
     </dl>
   </section>
 
+  <div class="section-head"><h2>最近更新</h2><a class="more" href="/archives/">全部 {posts.length} 篇 →</a></div>
+  <PostList posts={recent} />
+
+  {featured.length > 0 && (
+    <details class="picks" open={featured.some(p => !recent.includes(p))}>
+      <summary>精选文章 <span class="meta">{featured.length} 篇</span></summary>
+      <PostList posts={featured} />
+    </details>
+  )}
+  <div class="section-head"><h2>旧文存档</h2><a class="more" href="/archives/#legacy">旧文 {legacy.length} 篇 →</a></div>
+  <PostList posts={legacy.slice(0, 2)} />
+
   <div class="section-head" id="columns"><h2>写什么</h2><span class="label">4 COLUMNS</span></div>
   <div class="cols">
     {CATEGORY_KEYS.map((k) => (
@@ -43,7 +60,5 @@ const jsonLd = {
     ))}
   </div>
 
-  <div class="section-head"><h2>最近</h2><span class="label">{posts.length} POSTS</span></div>
-  <PostList posts={posts.slice(0, 8)} />
-  <a class="more" href="/archives/">全部文章 →</a>
+  </div>
 </Base>

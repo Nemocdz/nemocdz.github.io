@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://nemocdz.github.io',
   trailingSlash: 'always',
+  image: { layout: 'constrained', breakpoints: [400, 720, 1080, 1440] },
   // 旧站的列表页
   redirects: {
     '/post/': '/archives/',

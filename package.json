@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && node scripts/post-images.mjs && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check"
   },
@@ -21,6 +21,8 @@
     "@astrojs/check": "^0.9.12",
     "@types/three": "^0.187.0",
     "pagefind": "^1.6.0",
+    "parse5": "8.0.0",
+    "sharp": "0.35.6",
     "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@12.22.0"

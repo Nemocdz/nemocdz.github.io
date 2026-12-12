@@ -1,5 +1,8 @@
 ---
 import { render } from 'astro:content';
+import Reading from '../../components/Reading.astro';
+import PostList from '../../components/PostList.astro';
+import { relatedPosts } from '../../lib/selection';
 import Base from '../../layouts/Base.astro';
 import { CATEGORIES, PERSON, excerpt, fmtDate, getPosts, isLegacy, postUrl, readingStats, type Post } from '../../lib/site';
 
@@ -7,7 +10,7 @@ export async function getStaticPaths() {
   const posts = await getPosts();
   const pages = posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+    props: { post, related: relatedPosts(post, posts), newer: posts[i - 1], older: posts[i + 1] },
   }));
   // Hugo 时代的旧 slug 写法，生成跳转页到现在的地址
   const redirects = posts.flatMap((post) =>
@@ -19,8 +22,8 @@ export async function getStaticPaths() {
   return [...pages, ...redirects];
 }
 
-interface Props { post: Post; newer?: Post; older?: Post; redirect?: boolean }
-const { post, newer, older, redirect } = Astro.props;
+interface Props { post: Post; related?: Post[]; newer?: Post; older?: Post; redirect?: boolean }
+const { post, related = [], newer, older, redirect } = Astro.props;
 const target = postUrl(post);
 const { Content, headings } = redirect ? { Content: null, headings: [] } : await render(post);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
@@ -70,17 +73,15 @@ const jsonLd = {
           <span data-k="WORDS">{chars.toLocaleString('en-US')}</span>
         </div>
       </header>
-      {toc.length >= 3 && (
-        <nav class="toc" aria-label="目录">
-          <span class="label">CONTENTS</span>
-          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-        </nav>
-      )}
+      <Reading headings={toc} />
       <div class="prose" data-pagefind-body>
         {legacy && <p class="legacy">这是 {post.data.date.getFullYear()} 年做移动端时写的旧文，部分内容可能已经过时。</p>}
         {Content && <Content />}
         {post.data.toBeContinued && <p class="tbc">To Be Continued</p>}
       </div>
+      {related.length > 0 && (
+        <section class="related"><h2>接着读</h2><PostList posts={related} /></section>
+      )}
       <nav class="post-nav" aria-label="上一篇和下一篇">
         {older ? <a href={postUrl(older)}><span class="meta">← 更早</span><span>{older.data.title}</span></a> : <span />}
         {newer ? <a href={postUrl(newer)}><span class="meta">更新 →</span><span>{newer.data.title}</span></a> : <span />}

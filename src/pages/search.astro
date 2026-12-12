@@ -4,14 +4,37 @@ import Base from '../layouts/Base.astro';
 <Base title="搜索" nav="search" description="搜索全部文章。">
   <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
   <div class="page-head"><div><span class="label">SEARCH</span><h1>搜索</h1><p>搜标题和正文。</p></div></div>
+  <link slot="head" rel="modulepreload" href="/pagefind/pagefind.js" />
+  <p id="search-status" role="status" class="meta"></p>
   <div id="search" class="search-box"></div>
   <noscript><p>搜索需要开启 JavaScript。也可以在<a href="/archives/">文章</a>页按年份找。</p></noscript>
   <script is:inline src="/pagefind/pagefind-ui.js"></script>
   <script is:inline>
+    const statusLine = document.getElementById('search-status');
+    const unavailable = () => { statusLine.textContent = '暂时无法加载索引，请刷新重试，或到「文章」按年份查找。'; };
     if (window.PagefindUI) {
-      new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true, translations: { placeholder: '搜点什么' } });
-    } else {
-      document.getElementById('search').textContent = '搜索索引在构建后生成，开发模式下不可用。';
-    }
+      statusLine.textContent = '正在准备全文索引…';
+      import('/pagefind/pagefind.js').then(p => p.init()).then(() => {
+        statusLine.textContent = '';
+      }).catch(unavailable);
+      const ui = new PagefindUI({
+        element: '#search', showSubResults: true, showImages: false, autofocus: true,
+        debounceTimeoutMs: 160,
+        translations: { placeholder: '搜点什么', searching: '正在搜索…' },
+      });
+      const term = new URL(location.href).searchParams.get('q');
+      if (term) ui.triggerSearch(term);
+      function sync(term) {
+        const url = new URL(location.href);
+        if (term) url.searchParams.set('q', term);
+        else url.searchParams.delete('q');
+        history.replaceState(history.state, '', url);
+      }
+      const box = document.getElementById('search');
+      box.addEventListener('input', event => sync(event.target.value));
+      box.addEventListener('click', event => {
+        if (event.target.closest('.pagefind-ui__search-clear')) sync('');
+      });
+    } else unavailable();
   </script>
 </Base>
