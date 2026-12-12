@@ -110,7 +110,7 @@ footer q { font: 1rem var(--serif); quotes: "「" "」"; }
 .prose figure { margin: 2.5rem 0; }
 .prose figcaption { display: flex; justify-content: space-between; gap: 1rem; margin-top: .6rem; }
 
-@media (width < 64rem) { .toc { display: none; } }
+@media (width < 64rem) { .toc { display: none; } .article { column-gap: 0; } }
 @media (width < 52rem) {
   .hero { grid-template-columns: 1fr; }
   .cols { grid-template-columns: 1fr 1fr; }
