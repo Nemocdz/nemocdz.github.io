@@ -7,6 +7,7 @@ import { featuredIds } from '../lib/selection';
 const posts = await getPosts();
 const recent = posts.filter(p => !isLegacy(p)).slice(0, 6);
 const featured = featuredIds.flatMap(id => posts.filter(p => p.id === id && !p.data.draft));
+const otherPicks = featured.filter(p => !recent.includes(p));
 const legacy = posts.filter(isLegacy);
 const counts = Object.fromEntries(CATEGORY_KEYS.map((k) => [k, posts.filter((p) => p.data.categories.includes(k)).length]));
 const jsonLd = {
@@ -37,16 +38,16 @@ const jsonLd = {
   </section>
 
   <div class="section-head"><h2>最近更新</h2><a class="more" href="/archives/">全部 {posts.length} 篇 →</a></div>
-  <PostList posts={recent} />
+  <PostList posts={recent} featured={featured} />
 
-  {featured.length > 0 && (
-    <details class="picks" open={featured.some(p => !recent.includes(p))}>
-      <summary>精选文章 <span class="meta">{featured.length} 篇</span></summary>
-      <PostList posts={featured} />
+  {otherPicks.length > 0 && (
+    <details class="picks" open>
+      <summary>精选文章 <span class="meta">{otherPicks.length} 篇</span></summary>
+      <PostList posts={otherPicks} />
     </details>
   )}
   <div class="section-head"><h2>旧文存档</h2><a class="more" href="/archives/#legacy">旧文 {legacy.length} 篇 →</a></div>
-  <PostList posts={legacy.slice(0, 2)} />
+  <PostList posts={legacy.filter(p => !otherPicks.includes(p)).slice(0, 2)} />
 
   <div class="section-head" id="columns"><h2>写什么</h2><span class="label">4 COLUMNS</span></div>
   <div class="cols">
