@@ -1,8 +1,7 @@
 ---
 title: "让 Agent 跑得动检查：一个 TypeScript 单仓的工具链提速"
-date: 2026-12-05T20:27:55+08:00
+date: 2026-12-12T17:55:54+08:00
 categories: ["tools"]
-draft: true
 ---
 
 前段时间，我花了一周优化团队的 TypeScript 单仓。仓库有上万个 JS/TS 文件，大家平时都用 Coding Agent 写代码。这次的实现、基准测试和评审也交给了 Agent：类型检查和 lint 迁移用 Codex，测试治理用 Claude Code。
