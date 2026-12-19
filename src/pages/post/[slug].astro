@@ -1,6 +1,7 @@
 ---
-import { markdownPath, feedPath, examples } from '../../lib/agent-index';
+import { markdownPath, feedPath, examples, englishTitles } from '../../lib/agent-index';
 import { render } from 'astro:content';
+import PracticeFeedback from '../../components/PracticeFeedback.astro';
 import Reading from '../../components/Reading.astro';
 import PostList from '../../components/PostList.astro';
 import { relatedPosts } from '../../lib/selection';
@@ -38,6 +39,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.data.title,
+  ...(englishTitles[post.id] && { alternativeHeadline: englishTitles[post.id] }),
   description: excerpt(post),
   datePublished: post.data.date.toISOString(),
   dateModified: post.data.date.toISOString(),
@@ -65,6 +67,7 @@ const jsonLd = {
   </html>
 ) : (
   <Base title={post.data.title} description={excerpt(post)} nav="posts" image={ogImage} published={post.data.date} jsonLd={jsonLd}>
+    <link slot="head" rel="author" href="/about/" />
     {md && <link slot="head" rel="alternate" type="text/markdown" href={md} title={post.data.title} />}
     {cat && !post.data.draft && <link slot="head" rel="alternate" type="application/rss+xml" href={feedPath(cat)} title={CATEGORIES[cat].title} />}
     <article class="article">
@@ -77,6 +80,7 @@ const jsonLd = {
           <span data-k="DATE">{fmtDate(post.data.date)}</span>
           <span data-k="READ">{minutes} MIN</span>
           <span data-k="WORDS">{chars.toLocaleString('en-US')}</span>
+          {!post.data.draft && <a href="/about/#author" rel="author">Nemocdz</a>}
           {md && <a href={md} type="text/markdown">Markdown ↗</a>}
         </div>
       </header>
@@ -92,8 +96,10 @@ const jsonLd = {
           <p>{question.question}</p>
           <a href={`/en/agents/#${post.id}`} lang="en">English summary</a> ·
           <a href={`/agents/?post=${post.id}`}>复制这篇的提问 ↗</a>
+          <PracticeFeedback url={jsonLd.url} />
         </aside>
       )}
+      {!post.data.draft && !question && <PracticeFeedback url={jsonLd.url} />}
       {related.length > 0 && (
         <section class="related"><h2>接着读</h2><PostList posts={related} /></section>
       )}

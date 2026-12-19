@@ -1,0 +1,32 @@
+---
+import { SITE } from '../lib/site';
+
+interface Props { url: string; english?: boolean }
+const { url, english = false } = Astro.props;
+const slug = new URL(url).pathname.split('/').filter(Boolean).pop()!;
+const subject = '[practice:' + decodeURIComponent(slug) + '] ';
+const title = subject + (english ? 'What I tried' : '我试过的做法');
+const body = [url, '', ...(english ? [
+  'What I tried and what happened:',
+  'What differed in my setup:',
+  'How I found the post (optional):',
+] : [
+  '我试了什么，实际结果如何？',
+  '我的环境有什么不同？',
+  '我是怎么找到这篇文章的？（可选）',
+])].join('\n\n');
+const issue = SITE.github + '/nemocdz.github.io/issues/new?' + new URLSearchParams({ title, body });
+const email = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+---
+<details class="feedback">
+  <summary>{english ? 'Share your results' : '试过了？把结果告诉我'}</summary>
+  <p>{english ? 'What changed in your setup? A counterexample helps too. A GitHub issue is public. Remove private information before sharing.' : '你改了哪一步？哪里没跑通？反例也欢迎。GitHub 留言会公开，发送前请删掉私有信息。'}</p>
+  <a href={email}>{english ? 'Email Nemocdz' : '写邮件给我'}</a>
+  <a href={issue} rel="noreferrer">{english ? 'Public GitHub issue' : '在 GitHub 公开交流'} ↗</a>
+</details>
+<style>
+  .feedback { margin: .85rem 0 0; color: var(--mute); font-size: .875rem; }
+  summary { cursor: pointer; }
+  p { margin: .6rem 0; }
+  a { margin-right: 1rem; color: var(--ink); }
+</style>

@@ -1,8 +1,11 @@
 import { createHash } from 'node:crypto';
+import titles from './english-titles.json';
 import { render } from 'astro:content';
 import { CATEGORIES, CATEGORY_KEYS, PERSON, excerpt, fmtDate, getPosts, isLegacy, postUrl, type Post } from './site';
 
 export const digest = (text: string) => 'sha256:' + createHash('sha256').update(text).digest('hex');
+export const englishTitles: Readonly<Record<string, string | undefined>> = titles;
+
 export const skillPath = '/skills/nemocdz-blog/SKILL.md';
 export const discoveryPath = '/.well-known/agent-skills/index.json';
 export const feedPath = (category: string) => `/categories/${category}/rss.xml`;
@@ -50,7 +53,8 @@ export function markdown(p: Post, site: URL) {
     .replace(/(\]\(|(?:src|href)=["'])\/(?!\/)/g, `$1${site.origin}/`);
   return [
     '# ' + p.data.title,
-    `${fmtDate(p.data.date)} · [Nemocdz 原文](${canonical.href})`,
+    `${fmtDate(p.data.date)} · [Nemocdz](${new URL('/about/', site)}) · [原文](${canonical.href})`,
+    ...(englishTitles[p.id] ? ['English title · ' + englishTitles[p.id]] : []),
     ...(isLegacy(p) ? ['> 旧文存档。请按发表时的系统和工具版本理解。'] : []),
     body.trim(),
   ].join('\n\n') + '\n';
@@ -71,7 +75,8 @@ export async function index(site: URL) {
       title: p.data.title, url, markdown: md ? href(md) : null,
       date: fmtDate(p.data.date), legacy: isLegacy(p), categories: p.data.categories,
       summary: excerpt(p, 145), question: example?.question,
-      ...(example && { takeaway: example.takeaway, en: { question: example.en, takeaway: example.takeawayEn } }),
+      takeaway: example?.takeaway,
+      en: { title: englishTitles[p.id], question: example?.en, takeaway: example?.takeawayEn },
       keywords: [...new Set([...(p.data.keywords ?? []), ...(example?.terms ?? [])])],
       headings: headings.filter(h => h.depth === 2 || h.depth === 3)
         .map(h => ({ title: h.text, url: url + '#' + encodeURIComponent(h.slug) })),

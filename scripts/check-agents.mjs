@@ -67,21 +67,24 @@ assert.ok(body.includes('name: ' + s.name + '\n') && body.includes('description:
 for (const [lang, path] of [['zh-CN', '/agents/'], ['en', '/en/agents/']]) {
   const html = await read(path + 'index.html');
   assert.ok(html.includes('lang="' + lang + '"') && html.includes('hreflang="en"') && html.includes('hreflang="zh-CN"'));
-  for (const a of articles.filter(x => x.en)) assert.ok(html.includes(pathname(a.url)));
+  for (const a of articles.filter(x => x.en.question)) assert.ok(html.includes(pathname(a.url)));
 }
 const cases = [
   [['多 Agent', '草稿', '决定'], '/post/agent-brain/'],
   [['knowledge base', 'coding agents', 'decision'], '/post/agent-brain/'],
   [['type checking', 'monorepo'], '/post/dev-toolchain-speedup/'],
   [['Agent', 'CLI', 'MCP'], '/post/agent-cli-moat/'],
+  [['proxy', 'WebView', 'iOS'], '/post/ios-设置代理proxy方案总结/'],
+  [['compression', 'Android', 'iOS'], '/post/浅谈移动端图片压缩/'],
+  [['thread safety', 'Objective-C'], '/post/从一道网易面试题浅谈-objective-c-线程安全/'],
   [['WebView', '代理', 'iOS'], '/post/ios-设置代理proxy方案总结/'],
 ];
 for (const [terms, expected] of cases) {
   const matches = articles.filter(a => {
-    const fields = [a.title, a.question, a.en?.question, ...a.keywords].join(' ').toLowerCase();
+    const fields = [a.title, a.en.title, a.question, a.en.question, ...a.keywords].join(' ').toLowerCase();
     return terms.every(t => fields.includes(t.toLowerCase()));
   });
   assert.ok(matches.some(a => pathname(a.url) === expected), terms.join(' '));
 }
 console.log(JSON.stringify({ articles: publicCount, markdown, headings, topics: topics.length,
-  englishSummaries: articles.filter(a => a.en).length, keywordChecks: cases.length, skills: manifest.skills.length }));
+  englishTitles: articles.filter(a => a.en.title).length, englishSummaries: articles.filter(a => a.en.question).length, keywordChecks: cases.length, skills: manifest.skills.length }));

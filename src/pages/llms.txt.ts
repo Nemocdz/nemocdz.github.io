@@ -20,7 +20,9 @@ export const GET: APIRoute = async ({ site }) => {
     lines.push('', legacy ? '## 旧文存档（可能过时）' : '## 近期实践', '');
     for (const a of articles.filter(x => x.legacy === legacy)) {
       const title = a.title.replace(/([\[\]])/g, '\\$1');
-      const hint = a.en ? a.question + ' / ' + a.en.question : a.keywords.slice(0, 6).join('、') || a.summary.slice(0, 48);
+      const hint = a.en.question
+        ? a.question + ' / ' + a.en.question
+        : [a.en.title, a.keywords.slice(0, 6).join('、')].filter(Boolean).join(' · ') || a.summary.slice(0, 48);
       lines.push(`- [${title}](${a.markdown ?? a.url}): ${a.date} ${hint}`.trimEnd());
     }
   }

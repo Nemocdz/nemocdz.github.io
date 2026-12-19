@@ -1,6 +1,7 @@
 ---
+import PracticeFeedback from './PracticeFeedback.astro';
 import Base from '../layouts/Base.astro';
-import { examples, feedPath, markdownPath, published, skillPath } from '../lib/agent-index';
+import { englishTitles, examples, feedPath, markdownPath, published, skillPath } from '../lib/agent-index';
 import { CATEGORY_KEYS, CATEGORIES, PERSON, SITE, fmtDate, postUrl } from '../lib/site';
 
 interface Props { english?: boolean }
@@ -24,6 +25,8 @@ const prompts = examples.flatMap(e => {
     ),
   }];
 });
+const archive = posts.filter(p => !prompts.some(x => x.id === p.id));
+const skillCheck = `npx skills add ${url('/')} --list`;
 const topics = CATEGORY_KEYS.filter(k => posts.some(p => p.data.categories.includes(k)));
 const names = { agent: 'Agent engineering', data: 'Data', tools: 'Developer tools', photo: 'Photography' };
 const jsonLd = {
@@ -63,8 +66,17 @@ const jsonLd = {
               {p.md && <a href={p.md}>Markdown</a>}
             </div>
             <small role="status"></small>
+            <PracticeFeedback url={url(p.article)} {english} />
           </article>
         ))}
+        <details id="archive">
+          <summary>{t('其他文章', 'More articles in Chinese')} · {archive.length}</summary>
+          <p>{t('早期移动端文章保留当时的技术背景，请核对版本。','Early mobile posts reflect the tools available at the time. Check the dates and versions.')}</p>
+          {archive.map(p => <div class="archive-row">
+            <time class="meta">{fmtDate(p.data.date)}</time>
+            <a href={postUrl(p)}>{english ? englishTitles[p.id] ?? p.data.title : p.data.title}</a>
+          </div>)}
+        </details>
       </div>
       <aside>
         <section>
@@ -80,6 +92,11 @@ const jsonLd = {
             <li><a href="/articles.json">articles.json</a><span>{t(`${posts.length} 篇 · 含章节`,`${posts.length} posts`)}</span></li>
             <li><a href={skillPath}>SKILL.md</a><span>{t('只读技能','Read-only skill')}</span></li>
           </ul>
+          <details>
+            <summary>{t('用命令行查找技能','Discover via CLI')}</summary>
+            <code>{skillCheck}</code>
+            <p>{t('只列出技能，不安装。','Lists available skills without installing them.')}</p>
+          </details>
         </section>
         <section>
           <h2>{t('按主题订阅','Follow a topic')}</h2>
@@ -124,6 +141,11 @@ const jsonLd = {
   .byline,li { justify-content: space-between; }
   .byline .label, .meta span { color: var(--red); }
   .columns { display: grid; grid-template-columns: 1.8fr 1fr; gap: 7%; }
+  details { padding-top: .8rem; border-top: 1px solid var(--rule); }
+  summary { cursor: pointer; padding-bottom: .7rem; font-size: .95rem; }
+  code { display: block; font: .82rem/1.6 var(--mono); overflow-wrap: anywhere; user-select: all; margin-bottom: .6rem; }
+  .archive-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; align-items: baseline; padding: .55rem 0; border-top: 1px solid var(--rule); font-size: .925rem; }
+  .archive-row a { overflow-wrap: anywhere; }
   h2 { font: 600 1.25rem/1.4 var(--serif); margin: 0; padding: 1rem 0 .75rem; border-top: 2px solid var(--ink); }
   h3 { font: 600 clamp(1.25rem,2.4vw,1.55rem)/1.45 var(--serif); margin: .5rem 0; text-wrap: pretty; }
   h3 a { text-decoration: none; }
