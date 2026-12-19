@@ -84,7 +84,7 @@ export async function index(site: URL) {
     };
   }));
   return {
-    site: site.href, author: PERSON, language: 'zh-CN', contact: href('/about/#contact'),
+    site: site.href, author: PERSON, authorMarkdown: href('/about/index.md'), language: 'zh-CN', contact: href('/about/#contact'),
     guide: href('/agents/'), englishGuide: href('/en/agents/'), feed: href('/rss.xml'),
     topics, skill: href(skillPath), articles,
   };

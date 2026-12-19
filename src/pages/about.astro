@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { published } from '../lib/agent-index';
+import { authorStories } from '../lib/author';
 import { PERSON, SITE } from '../lib/site';
 import { SP_FULLBODY, STANDS } from '../lib/stands';
 
@@ -14,8 +16,10 @@ const stats = [
   ['成长性', 'A'],
 ] as const;
 const dex = Object.values(STANDS);
+const stories = authorStories(await published(), Astro.site!);
 ---
 <Base title="关于" nav="about" jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }} description="Nemocdz，AI Agent 方向的工程师，摄影爱好者，JRPG 全清型玩家。">
+  <link slot="head" rel="alternate" type="text/markdown" title="Nemocdz · Author profile" href="/about/index.md" />
   <article class="article">
     <header>
       <span class="label">ABOUT</span>
@@ -25,6 +29,15 @@ const dex = Object.values(STANDS);
       <p>我是 Nemocdz，AI Agent 方向的工程师。2018 年起做移动端和后端，现在做 Agent 产品和工作流自动化。日常写代码、查数据，调度一组 Agent 替自己干活。</p>
       <p>工作以外，我是重度摄影爱好者，常用理光 GR 和富士相机；JRPG 打一款就全清一款；喜欢折腾数码产品。</p>
 
+      <h2 id="work">从 iOS 到 Agent</h2>
+      <p><a href="/about/index.md">中英文资料 · Markdown</a>　<a href="/en/agents/" lang="en">English guide</a></p>
+      {stories.map(story => (
+        <section class="evidence">
+          <time class="meta" datetime={story.date}>{story.date}</time>
+          <h3><a href={story.path}>{story.title}</a></h3>
+          <p>{story.zh}</p>
+        </section>
+      ))}
       <h2>这里写什么</h2>
       <ul>
         <li><strong>Agent 工程</strong>：多 Agent 协作、验证与评审、上下文与缓存、工具调用。</li>
@@ -63,10 +76,16 @@ const dex = Object.values(STANDS);
       <h2 id="contact">联系</h2>
       <p>如果你读过这里的实践，或者你的 Agent 找到了其中一篇，我很想知道你试了什么、哪里和我的结果不同。可以附上原文链接，不用发私有资料。</p>
       <ul>
-        <li>GitHub：<a href={SITE.github}>Nemocdz</a></li>
-        <li>X：<a href={SITE.x}>@Nemocdz</a></li>
+        <li>GitHub：<a rel="me" href={SITE.github}>Nemocdz</a></li>
+        <li>X：<a rel="me" href={SITE.x}>@Nemocdz</a></li>
         <li>邮件：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
       </ul>
     </div>
   </article>
 </Base>
+
+<style>
+  .evidence { padding-block: 1rem; border-top: 1px solid var(--rule); }
+  .evidence h3 { margin: .25rem 0 .45rem; line-height: 1.5; }
+  .evidence p { margin: 0; font-size: 1rem; }
+</style>

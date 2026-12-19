@@ -6,7 +6,7 @@ import { parse } from 'parse5';
 
 const read = path => readFile('dist' + path, 'utf8');
 const sha = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
-const { site, author, articles, topics, skill } = JSON.parse(await read('/articles.json'));
+const { site, author, authorMarkdown, articles, topics, skill } = JSON.parse(await read('/articles.json'));
 const pathname = url => {
   const u = new URL(url);
   assert.equal(u.origin, new URL(site).origin);
@@ -22,6 +22,12 @@ const destinations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => 
 const postLinks = destinations.filter(url => new URL(url).pathname.startsWith('/post/'));
 assert.deepEqual(postLinks.sort(), articles.map(a => a.url).sort(), '站点地图应仅收录正式文章地址');
 const text = await read('/llms.txt');
+assert.ok(text.includes(authorMarkdown));
+const profile = await read(pathname(authorMarkdown));
+assert.ok(profile.includes(author.name) && profile.includes(author.url + '#contact'));
+const evidence = [...profile.matchAll(/^### .+?\]\((https:\/\/[^)]+)\)/gm)].map(m => m[1]);
+assert.ok(evidence.length > 0);
+for (const url of evidence) assert.ok(articles.some(a => a.url === url), '作者页引用了未发表的文章');
 let headings = 0, markdown = 0;
 function* elements(node) {
   if (node.tagName) yield node;
@@ -92,5 +98,5 @@ for (const [terms, expected] of cases) {
   });
   assert.ok(matches.some(a => pathname(a.url) === expected), terms.join(' '));
 }
-console.log(JSON.stringify({ articles: publicCount, markdown, headings, topics: topics.length,
+console.log(JSON.stringify({ articles: publicCount, markdown, headings, topics: topics.length, authorSources: evidence.length,
   englishTitles: articles.filter(a => a.en.title).length, englishSummaries: articles.filter(a => a.en.question).length, keywordChecks: cases.length, skills: manifest.skills.length }));

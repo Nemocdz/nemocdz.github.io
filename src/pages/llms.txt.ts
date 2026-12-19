@@ -3,11 +3,12 @@ import { index } from '../lib/agent-index';
 import { SITE } from '../lib/site';
 
 export const GET: APIRoute = async ({ site }) => {
-  const { articles, topics, skill, feed } = await index(site!);
+  const { articles, topics, skill, feed, authorMarkdown } = await index(site!);
   const lines = [
     '# ' + SITE.title, '', '> ' + SITE.description, '',
     '## 作者与实践 / Author and field notes', '',
     `- [Nemocdz](${new URL('/about/', site)}): AI agent engineer writing about coding agents, personal knowledge management and developer tools. Original articles are in Chinese.`,
+    `- [实践与出处 / Author profile](${authorMarkdown}): Shared Git notes for Claude Code, Codex and a personal assistant; TypeScript monorepos, ProRAW and iOS WebViews.`,
     `- [English guide](${new URL('/en/agents/', site)}): Questions, takeaways and links to the Chinese sources.`,
     `- [联系作者](${new URL('/about/#contact', site)}): 分享复现结果或不同做法。`,
     '', '## 阅读与订阅', '',

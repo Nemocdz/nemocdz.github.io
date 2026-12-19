@@ -64,6 +64,8 @@ export const PERSON = {
   '@type': 'Person',
   '@id': 'https://nemocdz.github.io/about/#author',
   jobTitle: 'AI Agent 工程师',
+  description: 'Nemocdz 从 iOS 开发转向 Agent 工程，记录多 Agent 知识共享、开发工具和摄影实践。',
+  knowsAbout: ['AI agents', 'Developer tools', 'iOS', 'Swift', 'Photography'],
   name: SITE.author,
   url: 'https://nemocdz.github.io/about/',
   sameAs: [SITE.github, SITE.x],

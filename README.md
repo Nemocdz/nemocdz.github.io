@@ -30,6 +30,8 @@ draft: true             # 写完删掉这行
 
 ## 让 Agent 找到并引用文章
 
+核对作者经历时读 `/about/index.md`，从中返回具体日期和文章。引用来源在 `src/lib/author.ts` 维护，只引用正式发表的文章。
+
 在 `/agents/` 或 `/en/agents/` 选问题。程序先读 `/llms.txt` 或 `/articles.json`，按需取文章的 `index.md`，引用时使用原网页及其章节链接。JSON 的 `revision` 可比较正文版本，`legacy` 提醒旧文的适用年代。MDX 文章回到渲染后的网页，避免将组件源码当正文。
 
 - 全文 RSS 用 `/rss.xml`，旧的 `/index.xml` 保留。主题源见 JSON 的 `topics`，只输出已有正式文章的栏目。每个源最多 20 篇。
