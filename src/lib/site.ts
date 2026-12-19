@@ -62,6 +62,8 @@ export function excerpt(p: Post, max = 120) {
 /** 作者的结构化数据，首页和文章页共用 */
 export const PERSON = {
   '@type': 'Person',
+  '@id': 'https://nemocdz.github.io/about/#author',
+  jobTitle: 'AI Agent 工程师',
   name: SITE.author,
   url: 'https://nemocdz.github.io/about/',
   sameAs: [SITE.github, SITE.x],

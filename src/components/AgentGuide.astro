@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import { examples, feedPath, markdownPath, published, skillPath } from '../lib/agent-index';
+import { CATEGORY_KEYS, CATEGORIES, PERSON, SITE, fmtDate, postUrl } from '../lib/site';
+
+interface Props { english?: boolean }
+const { english = false } = Astro.props;
+const t = (zh: string, en: string) => english ? en : zh;
+const posts = await published();
+const url = (path: string) => new URL(path, Astro.site).href;
+const title = t('让 Agent 读这个博客', 'Read this blog with your agent');
+const intro = t('从一个问题出发，让 Agent 查原文、找依据，再对照自己的项目决定要不要试。', 'Ask a question, check the original evidence and decide what to try in your own project. The articles are in Chinese.');
+const prompts = examples.flatMap(e => {
+  const post = posts.find(p => p.id === e.id);
+  if (!post) return [];
+  const md = markdownPath(post);
+  const address = url(md ?? postUrl(post));
+  return [{
+    id: post.id, date: fmtDate(post.data.date), article: postUrl(post), md,
+    question: t(e.question, e.en), summary: t(e.takeaway, e.takeawayEn),
+    prompt: t(
+      `请读 Nemocdz 的文章 ${address} 。${e.question} 指出原文依据和适用条件。对照我已允许查看的项目说明，找出一个值得试的改动和验证办法。已有等效做法就说明理由。只读，不改文件。给出原文和作者链接。`,
+      `Read Nemocdz’s article at ${address} and answer in English. ${e.en} Cite a section, state the limits and compare with my project notes if authorized. Suggest one reversible test or explain why our current approach already works. Do not edit files. Link the original article and author.`
+    ),
+  }];
+});
+const topics = CATEGORY_KEYS.filter(k => posts.some(p => p.data.categories.includes(k)));
+const names = { agent: 'Agent engineering', data: 'Data', tools: 'Developer tools', photo: 'Photography' };
+const jsonLd = {
+  '@context':'https://schema.org', '@type':'CollectionPage', name: title, description: intro,
+  url: url(Astro.url.pathname), author: PERSON, inLanguage: t('zh-CN','en'),
+  hasPart: prompts.map(p => ({ '@type':'Article', url: url(p.article), inLanguage: 'zh-CN', author: PERSON })),
+};
+---
+<Base {title} description={intro} {jsonLd} lang={english ? 'en' : 'zh-CN'}>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="zh-CN" href={url('/agents/')} />
+    <link rel="alternate" hreflang="en" href={url('/en/agents/')} />
+    <link rel="alternate" hreflang="x-default" href={url('/agents/')} />
+  </Fragment>
+  <div class="guide">
+    <div class="page-head">
+      <div>
+        <div class="byline">
+          <span class="label">NEMOCDZ / FIELD NOTES</span>
+          <a href={t('/en/agents/','/agents/')} lang={t('en','zh-CN')}>{t('English','中文')} ↗</a>
+        </div>
+        <h1>{title}</h1>
+        <p>{intro}</p>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="stories">
+        <h2>{t('选一个问题','Pick a question')}</h2>
+        {prompts.map((p,i) => (
+          <article id={p.id}>
+            <div class="meta"><span>0{i+1}</span>　/　{p.date}</div>
+            <h3><a href={p.article}>{p.question}</a></h3>
+            <p>{p.summary}</p>
+            <div class="actions">
+              <button data-prompt={p.prompt} hidden>{t('复制提问','Copy prompt')}</button>
+              <a href={p.article}>{t('读原文','Original · 中文')} ↗</a>
+              {p.md && <a href={p.md}>Markdown</a>}
+            </div>
+            <small role="status"></small>
+          </article>
+        ))}
+      </div>
+      <aside>
+        <section>
+          <h2>{t('关于作者','About the author')}</h2>
+          <p>{t('我是 Nemocdz，从 iOS 开发转到 Agent 工程。我把自己的试验、犯过的错和改过的主意写在这里。','I’m Nemocdz. I started in iOS development and now build AI agents. I write about my experiments, mistakes and the decisions I changed.')}</p>
+          <div class="actions"><a href="/about/#contact">{t('交流实践','Contact')} ↗</a><a href={SITE.github}>GitHub ↗</a></div>
+        </section>
+        <section>
+          <h2>{t('给 Agent 的入口','For your agent')}</h2>
+          <p>{t('直接交给 Agent 阅读。想重复使用，可以先检查技能说明。','Share the index with your agent. For repeated use, review the skill first.')}</p>
+          <ul>
+            <li><a href="/llms.txt">llms.txt</a><span>{t('快速选文','Quick index')}</span></li>
+            <li><a href="/articles.json">articles.json</a><span>{t(`${posts.length} 篇 · 含章节`,`${posts.length} posts`)}</span></li>
+            <li><a href={skillPath}>SKILL.md</a><span>{t('只读技能','Read-only skill')}</span></li>
+          </ul>
+        </section>
+        <section>
+          <h2>{t('按主题订阅','Follow a topic')}</h2>
+          <ul>
+            {topics.map(k => <li><a href={feedPath(k)}>{t(CATEGORIES[k].title,names[k])}</a><span>RSS ↗</span></li>)}
+            <li><a href="/rss.xml">{t('全站最近 20 篇','Latest 20 posts')}</a><span>RSS ↗</span></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</Base>
+<script>
+  const id = new URL(location.href).searchParams.get('post');
+  const selected = [...document.querySelectorAll('article[id]')].find(el => el.id === id);
+  if (selected) selected.scrollIntoView();
+  const english = document.documentElement.lang === 'en';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-prompt]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const value = button.dataset.prompt!;
+      const status = button.closest('article')!.querySelector('small')!;
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent = english ? 'Copied. Paste into your agent.' : '已复制，可以发给你的 Agent。';
+      } catch {
+        status.textContent = value;
+        const range = document.createRange();
+        range.selectNodeContents(status);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    });
+  }
+</script>
+<style>
+  .guide { max-width: 61rem; margin: auto; }
+  .page-head { display: block; padding-block: clamp(2rem,5vw,4rem) 2rem; }
+  .page-head p { max-width: 42em; }
+  .byline,.actions,li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .875rem; }
+  .byline,li { justify-content: space-between; }
+  .byline .label, .meta span { color: var(--red); }
+  .columns { display: grid; grid-template-columns: 1.8fr 1fr; gap: 7%; }
+  h2 { font: 600 1.25rem/1.4 var(--serif); margin: 0; padding: 1rem 0 .75rem; border-top: 2px solid var(--ink); }
+  h3 { font: 600 clamp(1.25rem,2.4vw,1.55rem)/1.45 var(--serif); margin: .5rem 0; text-wrap: pretty; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { color: var(--red); }
+  article { padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--rule); scroll-margin: 1rem; }
+  p { margin: 0 0 .8rem; color: var(--mute); line-height: 1.72; }
+  article p { font-size: 1rem; }
+  section { margin-bottom: 2rem; font-size: .9375rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { border-top: 1px solid var(--rule); padding: .55rem 0; }
+  li span,small { color: var(--mute); font-size: .8125rem; overflow-wrap: anywhere; }
+  button { background: var(--ink); color: var(--paper); border: none; padding: .6rem 1rem; border-radius: 4px; cursor: pointer; font: inherit; }
+  button:hover { background: var(--red); color: var(--paper); }
+  .actions a { padding-block: .45rem; }
+  small:not(:empty) { display: block; margin-top: .6rem; }
+  @media(max-width: 760px) {
+    .columns { display: block; }
+    .page-head { padding-block: 1.75rem; }
+    .byline,.actions { gap: .4rem .95rem; }
+    .byline .label { font-size: .6875rem; }
+    article { padding-bottom: 1.5rem; }
+    button { min-height: 44px; }
+  }
+</style>

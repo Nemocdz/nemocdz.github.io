@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/post-images.mjs && pagefind --site dist",
+    "check:agents": "node scripts/check-agents.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },

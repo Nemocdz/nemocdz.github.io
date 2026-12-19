@@ -1,10 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import '../styles/global.css';
+import { discoveryPath } from '../lib/agent-index';
 import { SITE } from '../lib/site';
 import { STANDS } from '../lib/stands';
 
 interface Props {
+  lang?: 'zh-CN' | 'en';
   title?: string;
   description?: string;
   nav?: 'posts' | 'categories' | 'about' | 'search';
@@ -16,10 +18,11 @@ interface Props {
   /** 结构化数据（JSON-LD），由页面自己组装 */
   jsonLd?: Record<string, unknown>;
 }
-const { title, description = SITE.description, nav, noindex = false, image = '/og/default.png', published, jsonLd } = Astro.props;
+const { lang = 'zh-CN', title, description = SITE.description, nav, noindex = false, image = '/og/default.png', published, jsonLd } = Astro.props;
 const imageUrl = new URL(image, Astro.site);
 const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.description.split('。')[0]}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const english = lang === 'en';
 const year = new Date().getFullYear();
 const links = [
   { key: 'posts', href: '/archives/', label: '文章' },
@@ -29,7 +32,7 @@ const links = [
 ] as const;
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -43,10 +46,14 @@ const links = [
     <link rel="icon" type="image/png" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="alternate" type="application/json" title="文章索引" href="/articles.json" />
+    <link rel="help" href="/agents/" title="给 Agent 阅读" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
+    <link rel="describedby" type="application/json" href={discoveryPath} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content={published ? 'article' : 'website'} />
     <meta property="og:site_name" content={SITE.title} />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale" content={english ? 'en_US' : 'zh_CN'} />
     <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -62,12 +69,12 @@ const links = [
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">跳到正文</a>
+    <a class="skip" href="#main">{english ? 'Skip to content' : '跳到正文'}</a>
     <div class="wrap">
       <header class="top">
         <a class="mark" href="/">{SITE.title}</a>
-        <nav aria-label="主导航">
-          {links.map((l) => <a href={l.href} aria-current={nav === l.key ? 'page' : undefined}>{l.label}</a>)}
+        <nav aria-label={english ? 'Navigation' : '主导航'}>
+          {links.map((l) => <a href={l.href} aria-current={nav === l.key ? 'page' : undefined}>{english ? ({posts:'Posts',categories:'Topics',about:'About',search:'Search'})[l.key] : l.label}</a>)}
           <a href="/rss.xml">RSS</a>
         </nav>
       </header>
@@ -77,10 +84,11 @@ const links = [
       <footer>
         <a class="stand-foot" href="/about/#stand">
           <Image class="avatar" src={STANDS.classic.img} alt="" width={64} height={64} />
-          <span>替身：<b>白金之星</b></span>
+          <span>{english ? 'About Nemocdz' : <>替身：<b>白金之星</b></>}</span>
         </a>
         <div class="links meta">
           <span>© {SITE.since}–{year} NEMOCDZ</span>
+          <a href={english ? '/en/agents/' : '/agents/'}>{english ? 'For agents' : '给 Agent'}</a>
           <a href={SITE.github}>GITHUB</a>
           <a href={SITE.x}>X</a>
           <a href="/rss.xml">RSS</a>

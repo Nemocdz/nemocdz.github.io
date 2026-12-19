@@ -1,4 +1,5 @@
 ---
+import { markdownPath, feedPath, examples } from '../../lib/agent-index';
 import { render } from 'astro:content';
 import Reading from '../../components/Reading.astro';
 import PostList from '../../components/PostList.astro';
@@ -30,6 +31,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const { chars, minutes } = readingStats(post.body);
 const cat = post.data.categories[0];
 const legacy = isLegacy(post);
+const md = markdownPath(post);
+const question = examples.find(e => e.id === post.id);
 const ogImage = `/og/${post.id}.png`;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -43,6 +46,7 @@ const jsonLd = {
   mainEntityOfPage: new URL(target, Astro.site).href,
   image: new URL(ogImage, Astro.site).href,
   author: PERSON,
+  ...(md && { encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: new URL(md, Astro.site).href } }),
   ...(cat ? { articleSection: CATEGORIES[cat].title } : {}),
   ...(post.data.keywords?.length ? { keywords: post.data.keywords.join(', ') } : {}),
   wordCount: chars,
@@ -61,6 +65,8 @@ const jsonLd = {
   </html>
 ) : (
   <Base title={post.data.title} description={excerpt(post)} nav="posts" image={ogImage} published={post.data.date} jsonLd={jsonLd}>
+    {md && <link slot="head" rel="alternate" type="text/markdown" href={md} title={post.data.title} />}
+    {cat && !post.data.draft && <link slot="head" rel="alternate" type="application/rss+xml" href={feedPath(cat)} title={CATEGORIES[cat].title} />}
     <article class="article">
       <header>
         <span class="label">
@@ -71,6 +77,7 @@ const jsonLd = {
           <span data-k="DATE">{fmtDate(post.data.date)}</span>
           <span data-k="READ">{minutes} MIN</span>
           <span data-k="WORDS">{chars.toLocaleString('en-US')}</span>
+          {md && <a href={md} type="text/markdown">Markdown ↗</a>}
         </div>
       </header>
       <Reading headings={toc} />
@@ -79,6 +86,14 @@ const jsonLd = {
         {Content && <Content />}
         {post.data.toBeContinued && <p class="tbc">To Be Continued</p>}
       </div>
+      {question && !post.data.draft && (
+        <aside class="ask-agent">
+          <span class="label">跟 Agent 讨论</span>
+          <p>{question.question}</p>
+          <a href={`/en/agents/#${post.id}`} lang="en">English summary</a> ·
+          <a href={`/agents/?post=${post.id}`}>复制这篇的提问 ↗</a>
+        </aside>
+      )}
       {related.length > 0 && (
         <section class="related"><h2>接着读</h2><PostList posts={related} /></section>
       )}

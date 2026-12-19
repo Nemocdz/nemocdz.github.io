@@ -1,0 +1,87 @@
+// 只检查静态产物，不把通过的用例数当作外部检索或真人访问量。
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile, glob } from 'node:fs/promises';
+import { parse } from 'parse5';
+
+const read = path => readFile('dist' + path, 'utf8');
+const sha = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
+const { site, author, articles, topics, skill } = JSON.parse(await read('/articles.json'));
+const pathname = url => {
+  const u = new URL(url);
+  assert.equal(u.origin, new URL(site).origin);
+  return decodeURIComponent(u.pathname);
+};
+const publicCount = (await Array.fromAsync(glob('src/content/post/published/**/*.{md,mdx}'))).length;
+assert.ok(publicCount > 0);
+assert.equal(articles.length, publicCount, '公开目录与索引篇数不一致');
+assert.equal(new Set(articles.map(a => a.url)).size, publicCount);
+assert.equal(author.name, 'Nemocdz');
+const text = await read('/llms.txt');
+let headings = 0, markdown = 0;
+function* elements(node) {
+  if (node.tagName) yield node;
+  for (const child of node.childNodes ?? []) yield* elements(child);
+}
+for (const entry of articles) {
+  const path = pathname(entry.url);
+  const html = await read(path + 'index.html');
+  const ids = new Set();
+  const links = new Map();
+  for (const tag of elements(parse(html))) {
+    const attrs = Object.fromEntries(tag.attrs.map(a => [a.name, a.value]));
+    if (attrs.id) ids.add(attrs.id);
+    if (tag.tagName === 'link') links.set(attrs.type || attrs.rel, attrs.href);
+  }
+  assert.equal(links.get('canonical'), entry.url);
+  assert.ok(text.includes('](' + (entry.markdown ?? entry.url) + ')'), path);
+  if (entry.markdown) {
+    const raw = await read(pathname(entry.markdown));
+    assert.equal(sha(raw), entry.revision, path);
+    assert.ok(raw.startsWith('# ' + entry.title + '\n') && raw.includes(entry.url), path);
+    assert.equal(links.get('text/markdown'), pathname(entry.markdown));
+    assert.doesNotMatch(raw, /<!--more-->|^draft: true$/m);
+    markdown++;
+  }
+  for (const h of entry.headings) {
+    assert.equal(pathname(h.url), path);
+    assert.ok(ids.has(decodeURIComponent(new URL(h.url).hash.slice(1))), h.url);
+    headings++;
+  }
+}
+const rss = await read('/rss.xml');
+assert.equal(await read('/index.xml'), rss);
+const sources = [[rss, articles], ...await Promise.all(topics.map(async topic => [
+  await read(pathname(topic.feed)), articles.filter(a => a.categories.includes(topic.id)),
+]))];
+for (const [feed, items] of sources) {
+  const links = [...feed.matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map(m => m[1]);
+  assert.deepEqual(links.map(pathname), items.slice(0, 20).map(a => pathname(a.url)));
+}
+const manifest = JSON.parse(await read('/.well-known/agent-skills/index.json'));
+const s = manifest.skills.find(s => s.url === skill);
+const body = await read(pathname(skill));
+assert.equal(s.type, 'skill-md');
+assert.equal(s.digest, sha(body));
+assert.ok(body.includes('name: ' + s.name + '\n') && body.includes('description: ' + s.description + '\n'));
+for (const [lang, path] of [['zh-CN', '/agents/'], ['en', '/en/agents/']]) {
+  const html = await read(path + 'index.html');
+  assert.ok(html.includes('lang="' + lang + '"') && html.includes('hreflang="en"') && html.includes('hreflang="zh-CN"'));
+  for (const a of articles.filter(x => x.en)) assert.ok(html.includes(pathname(a.url)));
+}
+const cases = [
+  [['多 Agent', '草稿', '决定'], '/post/agent-brain/'],
+  [['knowledge base', 'coding agents', 'decision'], '/post/agent-brain/'],
+  [['type checking', 'monorepo'], '/post/dev-toolchain-speedup/'],
+  [['Agent', 'CLI', 'MCP'], '/post/agent-cli-moat/'],
+  [['WebView', '代理', 'iOS'], '/post/ios-设置代理proxy方案总结/'],
+];
+for (const [terms, expected] of cases) {
+  const matches = articles.filter(a => {
+    const fields = [a.title, a.question, a.en?.question, ...a.keywords].join(' ').toLowerCase();
+    return terms.every(t => fields.includes(t.toLowerCase()));
+  });
+  assert.ok(matches.some(a => pathname(a.url) === expected), terms.join(' '));
+}
+console.log(JSON.stringify({ articles: publicCount, markdown, headings, topics: topics.length,
+  englishSummaries: articles.filter(a => a.en).length, keywordChecks: cases.length, skills: manifest.skills.length }));

@@ -270,3 +270,10 @@ footer .links a { text-decoration: none; }
   .article h1 { font-size: clamp(1.55rem, .625rem + 4.5vw, 1.875rem); }
   .article header .exif { gap: .35rem .85rem; }
 }
+
+/* 文章的 Agent 阅读入口复用博客纸面规格。 */
+.agent-entry { display: inline-block; margin-top: .75rem; color: var(--red); font-size: .9375rem; }
+.ask-agent { border-block: 1px solid var(--rule); margin-top: 2.25rem; padding: 1rem 0; font-size: .875rem; }
+.ask-agent .label { color: var(--red); }
+.ask-agent p { font: 600 1.125rem/1.55 var(--serif); margin: .375rem 0; }
+.exif a { white-space: nowrap; }

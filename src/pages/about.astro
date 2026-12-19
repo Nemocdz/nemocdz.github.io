@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { SITE } from '../lib/site';
+import { PERSON, SITE } from '../lib/site';
 import { SP_FULLBODY, STANDS } from '../lib/stands';
 
 // 替身面板：致敬 JOJO 的六项评级，数值是草稿，随时改
@@ -15,11 +15,11 @@ const stats = [
 ] as const;
 const dex = Object.values(STANDS);
 ---
-<Base title="关于" nav="about" description="Nemocdz，AI Agent 方向的工程师，摄影爱好者，JRPG 全清型玩家。">
+<Base title="关于" nav="about" jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }} description="Nemocdz，AI Agent 方向的工程师，摄影爱好者，JRPG 全清型玩家。">
   <article class="article">
     <header>
       <span class="label">ABOUT</span>
-      <h1>关于</h1>
+      <h1 id="author">关于 Nemocdz</h1>
     </header>
     <div class="prose">
       <p>我是 Nemocdz，AI Agent 方向的工程师。2018 年起做移动端和后端，现在做 Agent 产品和工作流自动化。日常写代码、查数据，调度一组 Agent 替自己干活。</p>
@@ -60,7 +60,8 @@ const dex = Object.values(STANDS);
         ))}
       </ul>
 
-      <h2>联系</h2>
+      <h2 id="contact">联系</h2>
+      <p>如果你读过这里的实践，或者你的 Agent 找到了其中一篇，我很想知道你试了什么、哪里和我的结果不同。可以附上原文链接，不用发私有资料。</p>
       <ul>
         <li>GitHub：<a href={SITE.github}>Nemocdz</a></li>
         <li>X：<a href={SITE.x}>@Nemocdz</a></li>

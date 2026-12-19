@@ -1,4 +1,5 @@
 ---
+import { feedPath } from '../../lib/agent-index';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
@@ -14,11 +15,13 @@ const stand = STANDS[CATEGORY_STAND[cat]];
 const posts = (await getPosts()).filter((p) => p.data.categories.includes(cat));
 ---
 <Base title={meta.title} description={meta.description} nav="categories">
+  {posts.some(p => !p.data.draft) && <link slot="head" rel="alternate" type="application/rss+xml" href={feedPath(cat)} title={meta.title} />}
   <div class="page-head">
     <div>
       <span class="label">COLUMN {meta.num}</span>
       <h1>{meta.title}</h1>
       <p>{meta.description}</p>
+      {posts.some(p => !p.data.draft) && <a class="agent-entry" href={feedPath(cat)}>订阅本栏目 RSS ↗</a>}
     </div>
     <Image class="avatar" src={stand.img} alt={`${stand.name}（${stand.form}）`} width={176} height={176} />
   </div>
