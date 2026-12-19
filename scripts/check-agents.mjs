@@ -17,6 +17,10 @@ assert.ok(publicCount > 0);
 assert.equal(articles.length, publicCount, '公开目录与索引篇数不一致');
 assert.equal(new Set(articles.map(a => a.url)).size, publicCount);
 assert.equal(author.name, 'Nemocdz');
+const sitemap = await read('/sitemap-0.xml');
+const destinations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+const postLinks = destinations.filter(url => new URL(url).pathname.startsWith('/post/'));
+assert.deepEqual(postLinks.sort(), articles.map(a => a.url).sort(), '站点地图应仅收录正式文章地址');
 const text = await read('/llms.txt');
 let headings = 0, markdown = 0;
 function* elements(node) {
@@ -34,6 +38,8 @@ for (const entry of articles) {
     if (tag.tagName === 'link') links.set(attrs.type || attrs.rel, attrs.href);
   }
   assert.equal(links.get('canonical'), entry.url);
+  assert.ok(html.includes('rel="author"') && html.includes('id="main"'), '文章应有作者和正文入口');
+  assert.doesNotMatch(html, /name="robots" content="noindex"/);
   assert.ok(text.includes('](' + (entry.markdown ?? entry.url) + ')'), path);
   if (entry.markdown) {
     const raw = await read(pathname(entry.markdown));
