@@ -5,8 +5,8 @@ import { englishTitles, markdownPath } from './agent-index';
 export const authorNotes = [
   {
     id: 'agent-brain',
-    zh: '我把 Claude Code、Codex 和个人助理接到同一个私有 Git 仓库，自己用 Obsidian 读和批注。一个 Agent 的建议被另一个当成决定后，我改了记录决定的方式。',
-    en: 'I share a private Git repository between Claude Code, Codex and a personal assistant. I read and annotate the notes in Obsidian. When one agent treated another’s proposal as a decision, I changed how I record approvals.',
+    zh: '多个 Agent 共用一个 Git 知识库。为避免把同伴的建议当成决定，我把确认依据写在每条决定旁边。',
+    en: 'Several agents share notes in Git. After one treated a proposal as a decision, I started recording evidence of approval alongside each decision.',
   },
   {
     id: 'dev-toolchain-speedup',
@@ -15,8 +15,8 @@ export const authorNotes = [
   },
   {
     id: 'proraw-的拍摄与处理',
-    zh: '做移动端时，我也在研究相机。这篇记录了如何用 AVFoundation 拍摄 Apple ProRAW，再用 Core Image 处理图像。',
-    en: 'My work on mobile apps overlapped with an interest in cameras. These notes cover capturing Apple ProRAW with AVFoundation and processing the image with Core Image.',
+    zh: '如何用 AVFoundation 拍摄 Apple ProRAW，再用 Core Image 处理图像？',
+    en: 'These notes cover capturing Apple ProRAW with AVFoundation and processing the image with Core Image.',
   },
   {
     id: 'ios-设置代理proxy方案总结',

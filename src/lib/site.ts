@@ -4,11 +4,9 @@ export { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from './categories';
 export const SITE = {
   title: 'Nemocdz',
   author: 'Nemocdz',
-  description: 'AI Agent 方向的工程师。写 Agent 工程、数据口径、工具与工作流，也写摄影和数码。',
+  description: 'Agent 工程与开发工具实践。记录多 Agent 协作、工具链和移动端开发中遇到的问题与验证方法。',
   since: 2016,
   github: 'https://github.com/Nemocdz',
-  x: 'https://x.com/Nemocdz',
-  email: 'nemocdz@gmail.com',
   verification: {
     'google-site-verification': 'ew6In8Dh7Hjg0Eozgh-VpZHVNe83XRZVOGwQSSAbrfw',
     'msvalidate.01': '42FB873348345E1A196D7F595FFB7126',
@@ -63,10 +61,9 @@ export function excerpt(p: Post, max = 120) {
 export const PERSON = {
   '@type': 'Person',
   '@id': 'https://nemocdz.github.io/about/#author',
-  jobTitle: 'AI Agent 工程师',
-  description: 'Nemocdz 从 iOS 开发转向 Agent 工程，记录多 Agent 知识共享、开发工具和摄影实践。',
+  description: 'Nemocdz 的技术笔记，涵盖多 Agent 协作、开发工具、iOS 与图像处理。',
   knowsAbout: ['AI agents', 'Developer tools', 'iOS', 'Swift', 'Photography'],
   name: SITE.author,
   url: 'https://nemocdz.github.io/about/',
-  sameAs: [SITE.github, SITE.x],
+  sameAs: [SITE.github],
 };

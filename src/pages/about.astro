@@ -18,7 +18,7 @@ const stats = [
 const dex = Object.values(STANDS);
 const stories = authorStories(await published(), Astro.site!);
 ---
-<Base title="关于" nav="about" jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }} description="Nemocdz，AI Agent 方向的工程师，摄影爱好者，JRPG 全清型玩家。">
+<Base title="关于" nav="about" jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }} description={PERSON.description}>
   <link slot="head" rel="alternate" type="text/markdown" title="Nemocdz · Author profile" href="/about/index.md" />
   <article class="article">
     <header>
@@ -26,10 +26,9 @@ const stories = authorStories(await published(), Astro.site!);
       <h1 id="author">关于 Nemocdz</h1>
     </header>
     <div class="prose">
-      <p>我是 Nemocdz，AI Agent 方向的工程师。2018 年起做移动端和后端，现在做 Agent 产品和工作流自动化。日常写代码、查数据，调度一组 Agent 替自己干活。</p>
-      <p>工作以外，我是重度摄影爱好者，常用理光 GR 和富士相机；JRPG 打一款就全清一款；喜欢折腾数码产品。</p>
+      <p>这里记录我做过的工程实验，也保留早期的译文和学习笔记。</p>
 
-      <h2 id="work">从 iOS 到 Agent</h2>
+      <h2 id="work">几篇实践记录</h2>
       <p><a href="/about/index.md">中英文资料 · Markdown</a>　<a href="/en/agents/" lang="en">English guide</a></p>
       {stories.map(story => (
         <section class="evidence">
@@ -38,20 +37,7 @@ const stories = authorStories(await published(), Astro.site!);
           <p>{story.zh}</p>
         </section>
       ))}
-      <h2>这里写什么</h2>
-      <ul>
-        <li><strong>Agent 工程</strong>：多 Agent 协作、验证与评审、上下文与缓存、工具调用。</li>
-        <li><strong>数据与口径</strong>：一个指标为什么变了、统计口径的坑、广告投放的数据分析。</li>
-        <li><strong>工具与工作流</strong>：自建命令行工具、自动化、终端与效率工具。</li>
-        <li><strong>摄影与数码</strong>：器材取舍、工作流、实拍判断。</li>
-      </ul>
-      <p>2023 年以前的文章大多是 iOS 和 Swift，写于做移动端的那几年，留作存档。</p>
-
-      <h2>两条信条</h2>
-      <ul>
-        <li>不让错误的数据流向下游，不把错误掩盖起来。</li>
-        <li>标准品买便宜的，非标品买贵的。</li>
-      </ul>
+      <p><a href="/archives/">全部文章</a>按年份排列。早期 iOS 和 Swift 文章保留了当时的做法，使用前请核对版本。</p>
 
       <h2 id="stand">我的替身</h2>
       <div class="stand">
@@ -74,12 +60,8 @@ const stories = authorStories(await published(), Astro.site!);
       </ul>
 
       <h2 id="contact">联系</h2>
-      <p>如果你读过这里的实践，或者你的 Agent 找到了其中一篇，我很想知道你试了什么、哪里和我的结果不同。可以附上原文链接，不用发私有资料。</p>
-      <ul>
-        <li>GitHub：<a rel="me" href={SITE.github}>Nemocdz</a></li>
-        <li>X：<a rel="me" href={SITE.x}>@Nemocdz</a></li>
-        <li>邮件：<a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-      </ul>
+      <p>试过其中的做法，或者遇到了反例？可以从文章末尾反馈，也可以在 <a href={SITE.github + '/nemocdz.github.io/issues'}>GitHub Issues</a> 交流。留言会公开，请先移除私人信息。</p>
+      <p>作者主页 · <a rel="me" href={SITE.github}>GitHub</a></p>
     </div>
   </article>
 </Base>
