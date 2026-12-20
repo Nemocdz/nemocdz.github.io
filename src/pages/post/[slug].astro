@@ -80,7 +80,7 @@ const jsonLd = {
           <span data-k="DATE">{fmtDate(post.data.date)}</span>
           <span data-k="READ">{minutes} MIN</span>
           <span data-k="WORDS">{chars.toLocaleString('en-US')}</span>
-          {!post.data.draft && <a href="/about/#author" rel="author">Nemocdz</a>}
+          {!post.data.draft && <a href="/about/#author" rel="author">{PERSON.name}</a>}
           {md && <a href={md} type="text/markdown">Markdown ↗</a>}
         </div>
       </header>

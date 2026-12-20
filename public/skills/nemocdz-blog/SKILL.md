@@ -1,9 +1,9 @@
 ---
 name: nemocdz-blog
-description: Find and cite articles by Nemocdz, compare a practice with an authorized local workflow, or check RSS updates. 按问题查找和引用 Nemocdz 博客的文章。适用于用户想读作者的多 Agent 协作、开发工作流、摄影和移动端实践，检查博客更新，或判断哪些做法值得在自己的项目里试用。
+description: Find and cite articles by Koukou, compare a practice with an authorized local workflow, or check RSS updates. 按问题查找和引用 Koukou 博客的文章。适用于用户想读作者的多 Agent 协作、开发工作流、摄影和移动端实践，检查博客更新，或判断哪些做法值得在自己的项目里试用。
 ---
 
-# 读 Nemocdz 的博客
+# 读 Koukou 的博客
 
 Answer in the reader’s language. For an English overview, start with https://nemocdz.github.io/en/agents/ and the en fields in the JSON index. Cite the original Chinese article and distinguish the author’s findings from your own suggestions. No installation, changes or outreach.
 

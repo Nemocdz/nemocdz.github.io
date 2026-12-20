@@ -20,8 +20,8 @@ const prompts = examples.flatMap(e => {
     id: post.id, date: fmtDate(post.data.date), article: postUrl(post), md,
     question: t(e.question, e.en), summary: t(e.takeaway, e.takeawayEn),
     prompt: t(
-      `请读 Nemocdz 的文章 ${address} 。${e.question} 指出原文依据和适用条件。对照我已允许查看的项目说明，找出一个值得试的改动和验证办法。已有等效做法就说明理由。只读，不改文件。给出原文和作者链接。`,
-      `Read Nemocdz’s article at ${address} and answer in English. ${e.en} Cite a section, state the limits and compare with my project notes if authorized. Suggest one reversible test or explain why our current approach already works. Do not edit files. Link the original article and author.`
+      `请读 ${SITE.author} 的文章 ${address} 。${e.question} 指出原文依据和适用条件。对照我已允许查看的项目说明，找出一个值得试的改动和验证办法。已有等效做法就说明理由。只读，不改文件。给出原文和作者链接。`,
+      `Read ${SITE.author}’s article at ${address} and answer in English. ${e.en} Cite a section, state the limits and compare with my project notes if authorized. Suggest one reversible test or explain why our current approach already works. Do not edit files. Link the original article and author.`
     ),
   }];
 });
@@ -45,7 +45,7 @@ const jsonLd = {
     <div class="page-head">
       <div>
         <div class="byline">
-          <span class="label">NEMOCDZ / FIELD NOTES</span>
+          <span class="label">{SITE.title.toUpperCase()} / FIELD NOTES</span>
           <a href={t('/en/agents/','/agents/')} lang={t('en','zh-CN')}>{t('English','中文')} ↗</a>
         </div>
         <h1>{title}</h1>
@@ -80,8 +80,11 @@ const jsonLd = {
       </div>
       <aside>
         <section>
-          <h2>{t('关于作者','About the author')}</h2>
-          <p>{t('这里收录 Nemocdz 的工程实践，涵盖多 Agent 交接、工具链提速和移动端开发。','Field notes by Nemocdz on agent handoffs, faster developer tools, and mobile software.')}</p>
+          <h2 class="author">
+            <img src={SITE.avatar} width="42" height="42" alt="" />
+            {t('关于作者','About the author')}
+          </h2>
+          <p>{t(`这里收录 ${SITE.author} 的工程实践，涵盖多 Agent 交接、工具链提速和移动端开发。`,`Field notes by ${SITE.author} on agent handoffs, faster developer tools, and mobile software.`)}</p>
           <div class="actions"><a href={english ? '/about/index.md' : '/about/#work'}>{t('实践记录','Selected work')} ↗</a><a href="/about/#contact">{t('交流实践','Contact')} ↗</a><a href={SITE.github}>GitHub ↗</a></div>
         </section>
         <section>
@@ -147,6 +150,8 @@ const jsonLd = {
   .archive-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; align-items: baseline; padding: .55rem 0; border-top: 1px solid var(--rule); font-size: .925rem; }
   .archive-row a { overflow-wrap: anywhere; }
   h2 { font: 600 1.25rem/1.4 var(--serif); margin: 0; padding: 1rem 0 .75rem; border-top: 2px solid var(--ink); }
+  .author { display: flex; align-items: center; gap: .75rem; }
+  .author img { border-radius: 50%; }
   h3 { font: 600 clamp(1.25rem,2.4vw,1.55rem)/1.45 var(--serif); margin: .5rem 0; text-wrap: pretty; }
   h3 a { text-decoration: none; }
   h3 a:hover { color: var(--red); }

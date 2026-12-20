@@ -83,10 +83,10 @@ const links = [
       <footer>
         <a class="stand-foot" href="/about/#stand">
           <Image class="avatar" src={STANDS.classic.img} alt="" width={64} height={64} />
-          <span>{english ? 'About Nemocdz' : <>替身：<b>白金之星</b></>}</span>
+          <span>{english ? `About ${SITE.author}` : <>替身：<b>白金之星</b></>}</span>
         </a>
         <div class="links meta">
-          <span>© {SITE.since}–{year} NEMOCDZ</span>
+          <span>© {SITE.since}–{year} {SITE.author}</span>
           <a href={english ? '/en/agents/' : '/agents/'}>{english ? 'For agents' : '给 Agent'}</a>
           <a href={SITE.github}>GITHUB</a>
           <a href="/rss.xml">RSS</a>

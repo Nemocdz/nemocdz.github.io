@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import satori from 'satori';
+import { SITE } from './site';
 import { Resvg } from '@resvg/resvg-js';
 
 /**
@@ -30,7 +31,7 @@ export async function renderOg({ title, label, foot }: { title: string; label: s
     h('div', { justifyContent: 'space-between', alignItems: 'center' }, [
       h('div', { alignItems: 'center', gap: 16, fontSize: 34 }, [
         h('div', { width: 18, height: 18, borderRadius: 9, background: RED }),
-        h('div', {}, 'Nemocdz'),
+        h('div', {}, SITE.title),
       ]),
       h('div', { fontSize: 26, color: MUTE, letterSpacing: 2 }, label),
     ]),

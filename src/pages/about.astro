@@ -19,11 +19,14 @@ const dex = Object.values(STANDS);
 const stories = authorStories(await published(), Astro.site!);
 ---
 <Base title="关于" nav="about" jsonLd={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }} description={PERSON.description}>
-  <link slot="head" rel="alternate" type="text/markdown" title="Nemocdz · Author profile" href="/about/index.md" />
+  <link slot="head" rel="alternate" type="text/markdown" title={`${SITE.author} · Author profile`} href="/about/index.md" />
   <article class="article">
-    <header>
-      <span class="label">ABOUT</span>
-      <h1 id="author">关于 Nemocdz</h1>
+    <header class="author">
+      <img src={SITE.avatar} width="64" height="64" alt="" />
+      <div>
+        <span class="label">ABOUT</span>
+        <h1 id="author">关于 {SITE.author}</h1>
+      </div>
     </header>
     <div class="prose">
       <p>这里记录我做过的工程实验，也保留早期的译文和学习笔记。</p>
@@ -44,7 +47,7 @@ const stories = authorStories(await published(), Astro.site!);
         <Image src={SP_FULLBODY} alt="白金之星 SP·001：南方公园画风，紫色皮肤、金色头饰，一手咖啡一手叉腰，挂着工牌" width={352} />
         <div>
           <h3>白金之星<small>SP·001</small></h3>
-          <p class="meta">本体：NEMOCDZ · 类型：近距离？远程？都有</p>
+          <p class="meta">本体：{SITE.author} · 类型：近距离？远程？都有</p>
           <dl class="stats">
             {stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
@@ -67,6 +70,9 @@ const stories = authorStories(await published(), Astro.site!);
 </Base>
 
 <style>
+  .author { display: flex; align-items: center; gap: 1rem; }
+  .author img { width: clamp(3.25rem, 9vw, 4rem); height: auto; border-radius: 50%; }
+  .author h1 { margin: .2rem 0 0; }
   .evidence { padding-block: 1rem; border-top: 1px solid var(--rule); }
   .evidence h3 { margin: .25rem 0 .45rem; line-height: 1.5; }
   .evidence p { margin: 0; font-size: 1rem; }

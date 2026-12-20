@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
       `**${s.titleEn}** — ${s.en}`, '', ...(s.markdown ? [`[Markdown](${s.markdown})`, ''] : []),
     ]),
     '## 作者与联系 / Author and contact', '',
-    `- [Nemocdz · 作者页](${PERSON.url})`,
+    `- [${PERSON.name} · 作者页](${PERSON.url})`,
     `- [GitHub](${SITE.github})`,
     `- [联系作者 / Contact the author](${PERSON.url}#contact)`,
     `- [English guide](${new URL('/en/agents/', site)})`,

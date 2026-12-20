@@ -53,7 +53,7 @@ export function markdown(p: Post, site: URL) {
     .replace(/(\]\(|(?:src|href)=["'])\/(?!\/)/g, `$1${site.origin}/`);
   return [
     '# ' + p.data.title,
-    `${fmtDate(p.data.date)} · [Nemocdz](${new URL('/about/', site)}) · [原文](${canonical.href})`,
+    `${fmtDate(p.data.date)} · [${PERSON.name}](${new URL('/about/', site)}) · [原文](${canonical.href})`,
     ...(englishTitles[p.id] ? ['English title · ' + englishTitles[p.id]] : []),
     ...(isLegacy(p) ? ['> 旧文存档。请按发表时的系统和工具版本理解。'] : []),
     body.trim(),

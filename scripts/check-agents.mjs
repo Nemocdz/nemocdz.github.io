@@ -16,13 +16,22 @@ const publicCount = (await Array.fromAsync(glob('src/content/post/published/**/*
 assert.ok(publicCount > 0);
 assert.equal(articles.length, publicCount, '公开目录与索引篇数不一致');
 assert.equal(new Set(articles.map(a => a.url)).size, publicCount);
-assert.equal(author.name, 'Nemocdz');
+assert.equal(author.name, 'Koukou');
+assert.equal(author.image, new URL('/images/koukou.png', site).href);
+const avatar = await readFile('dist' + pathname(author.image));
+assert.equal(avatar.readUInt32BE(16), 400);
+assert.equal(avatar.readUInt32BE(20), 400);
+for (const path of ['/about/', '/agents/', '/en/agents/']) {
+  const html = await read(path + 'index.html');
+  assert.ok(html.includes('src="' + pathname(author.image) + '"'), path + ' 缺少作者头像');
+  assert.ok(html.includes(author.image), path + ' 缺少结构化头像地址');
+}
 const sitemap = await read('/sitemap-0.xml');
 const destinations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const postLinks = destinations.filter(url => new URL(url).pathname.startsWith('/post/'));
 assert.deepEqual(postLinks.sort(), articles.map(a => a.url).sort(), '站点地图应仅收录正式文章地址');
 const text = await read('/llms.txt');
-assert.ok(text.includes(authorMarkdown));
+assert.ok(text.startsWith('# ' + author.name + '\n') && text.includes(authorMarkdown));
 const profile = await read(pathname(authorMarkdown));
 assert.ok(profile.includes(author.name) && profile.includes(author.url + '#contact'));
 const evidence = [...profile.matchAll(/^### .+?\]\((https:\/\/[^)]+)\)/gm)].map(m => m[1]);
@@ -36,20 +45,27 @@ function* elements(node) {
 for (const entry of articles) {
   const path = pathname(entry.url);
   const html = await read(path + 'index.html');
+  let hasAuthor = false;
   const ids = new Set();
   const links = new Map();
   for (const tag of elements(parse(html))) {
     const attrs = Object.fromEntries(tag.attrs.map(a => [a.name, a.value]));
     if (attrs.id) ids.add(attrs.id);
+    if (tag.tagName === 'a' && attrs.rel === 'author') {
+      hasAuthor = true;
+      assert.equal(tag.childNodes[0]?.value, author.name, path);
+      assert.equal(new URL(attrs.href, site).href, author['@id'], path);
+    }
     if (tag.tagName === 'link') links.set(attrs.type || attrs.rel, attrs.href);
   }
   assert.equal(links.get('canonical'), entry.url);
-  assert.ok(html.includes('rel="author"') && html.includes('id="main"'), '文章应有作者和正文入口');
+  assert.ok(hasAuthor && html.includes('id="main"'), '文章应有作者和正文入口');
   assert.doesNotMatch(html, /name="robots" content="noindex"/);
   assert.ok(text.includes('](' + (entry.markdown ?? entry.url) + ')'), path);
   if (entry.markdown) {
     const raw = await read(pathname(entry.markdown));
     assert.equal(sha(raw), entry.revision, path);
+    assert.ok(raw.includes(`[${author.name}](${author.url})`), path + ' 的 Markdown 署名不一致');
     assert.ok(raw.startsWith('# ' + entry.title + '\n') && raw.includes(entry.url), path);
     assert.equal(links.get('text/markdown'), pathname(entry.markdown));
     assert.doesNotMatch(raw, /<!--more-->|^draft: true$/m);
@@ -67,6 +83,7 @@ const sources = [[rss, articles], ...await Promise.all(topics.map(async topic =>
   await read(pathname(topic.feed)), articles.filter(a => a.categories.includes(topic.id)),
 ]))];
 for (const [feed, items] of sources) {
+  assert.ok(feed.includes('<channel><title>' + author.name), 'RSS 标题未使用当前站名');
   const links = [...feed.matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map(m => m[1]);
   assert.deepEqual(links.map(pathname), items.slice(0, 20).map(a => pathname(a.url)));
 }
@@ -74,6 +91,9 @@ const manifest = JSON.parse(await read('/.well-known/agent-skills/index.json'));
 const s = manifest.skills.find(s => s.url === skill);
 const body = await read(pathname(skill));
 assert.equal(s.type, 'skill-md');
+assert.equal(s.name, 'nemocdz-blog', '已发布的技能 ID 应保持兼容');
+assert.equal(pathname(skill), '/skills/nemocdz-blog/SKILL.md');
+assert.ok(s.description.includes(author.name));
 assert.equal(s.digest, sha(body));
 assert.ok(body.includes('name: ' + s.name + '\n') && body.includes('description: ' + s.description + '\n'));
 for (const [lang, path] of [['zh-CN', '/agents/'], ['en', '/en/agents/']]) {

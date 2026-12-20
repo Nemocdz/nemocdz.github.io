@@ -1,4 +1,4 @@
-# Nemocdz 的博客
+# Koukou 的博客
 
 Astro + MDX，推到 `master` 后由 GitHub Actions 构建并发布到 <https://nemocdz.github.io/>。
 

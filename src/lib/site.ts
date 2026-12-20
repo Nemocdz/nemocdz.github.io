@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 export { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from './categories';
 
+const displayName = 'Koukou';
 export const SITE = {
-  title: 'Nemocdz',
-  author: 'Nemocdz',
+  title: displayName,
+  author: displayName,
+  avatar: '/images/koukou.png',
   description: 'Agent 工程与开发工具实践。记录多 Agent 协作、工具链和移动端开发中遇到的问题与验证方法。',
   since: 2016,
   github: 'https://github.com/Nemocdz',
@@ -61,9 +63,10 @@ export function excerpt(p: Post, max = 120) {
 export const PERSON = {
   '@type': 'Person',
   '@id': 'https://nemocdz.github.io/about/#author',
-  description: 'Nemocdz 的技术笔记，涵盖多 Agent 协作、开发工具、iOS 与图像处理。',
+  description: `${SITE.author} 的技术笔记，涵盖多 Agent 协作、开发工具、iOS 与图像处理。`,
   knowsAbout: ['AI agents', 'Developer tools', 'iOS', 'Swift', 'Photography'],
   name: SITE.author,
+  image: new URL(SITE.avatar, 'https://nemocdz.github.io/').href,
   url: 'https://nemocdz.github.io/about/',
   sameAs: [SITE.github],
 };
