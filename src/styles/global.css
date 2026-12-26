@@ -89,16 +89,18 @@ footer q { font: 1rem var(--serif); quotes: "「" "」"; }
 .article { display: grid; grid-template-columns: 1fr min(100%, 42rem) 1fr; column-gap: 2rem; padding-block: 2rem 1rem; }
 .article > * { grid-column: 2; }
 .article header { margin-bottom: 1rem; }
-.article h1 { font: 600 clamp(1.875rem, 1.3rem + 2vw, 2.75rem)/1.3 var(--serif); margin: .5rem 0 1rem; text-wrap: balance; }
+.article h1 { font: 600 clamp(1.875rem, 1.3rem + 2vw, 2.75rem)/1.3 var(--serif); margin: .5rem 0 1rem; text-wrap: balance; letter-spacing: -.01em; }
 .exif { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-block: .75rem; border-block: 1px solid var(--rule); }
 .exif span::before { content: attr(data-k) " "; color: var(--mute); }
 .toc { grid-column: 3; grid-row: 1 / span 30; align-self: start; position: sticky; top: 2rem; font-size: .8125rem; line-height: 1.6; padding-left: 1rem; border-left: 1px solid var(--rule); }
 .toc ol { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .45rem; }
 .toc a { text-decoration: none; color: var(--mute); }
 .toc a:hover { color: var(--red); }
-.prose h2 { font: 600 1.5rem/1.4 var(--serif); margin: 3rem 0 1rem; }
-.prose h3 { font-size: 1.125rem; margin: 2rem 0 .75rem; }
-.prose p, .prose li { text-wrap: pretty; }
+.prose h2 { font: 600 1.5rem/1.4 var(--serif); margin: 3rem 0 .85rem; text-wrap: balance; }
+.prose h3 { font: 600 1.125rem/1.45 var(--sans); margin: 2.25rem 0 .6rem; text-wrap: balance; }
+.prose h4 { font: 600 1.0625rem/1.5 var(--sans); margin: 1.75rem 0 .4rem; text-wrap: balance; }
+.prose :is(h2, h3, h4) + :is(p, ul, ol) { margin-top: 0; }
+.prose :is(p, li, blockquote) { text-wrap: pretty; }
 .prose blockquote { margin: 2rem 0; padding: .25rem 0 .25rem 1.25rem; border-left: 2px solid var(--red); font: 1.1875rem/1.75 var(--serif); }
 .prose table { width: 100%; border-collapse: collapse; font-size: .875rem; line-height: 1.65; margin: 1.5rem 0; }
 .prose th, .prose td { text-align: start; vertical-align: top; padding: .65rem .75rem .65rem 0; border-bottom: 1px solid var(--rule); }
@@ -138,7 +140,8 @@ footer q { font: 1rem var(--serif); quotes: "「" "」"; }
 main { min-height: 60vh; }
 .page-head { padding-block: clamp(1rem, 3vw, 2rem) 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
 .page-head .label, .article header .label { display: block; }
-.page-head h1 { font: 600 clamp(1.875rem, 1.3rem + 2vw, 2.75rem)/1.25 var(--serif); margin: .25rem 0 .5rem; text-wrap: balance; }
+.page-head h1 { font: 600 clamp(1.875rem, 1.3rem + 2vw, 2.75rem)/1.25 var(--serif); margin: .25rem 0 .5rem; text-wrap: balance; letter-spacing: -.01em; }
+:lang(en) :is(.page-head h1, .article h1) { line-height: 1.15; letter-spacing: -.02em; }
 .page-head p { margin: 0; color: var(--mute); max-width: 36em; text-wrap: pretty; }
 .list .empty { display: block; padding-block: 2rem; color: var(--mute); grid-template-columns: none; }
 .year { font: 600 1.5rem var(--serif); margin: 1.75rem 0 .625rem; display: flex; gap: .75rem; align-items: baseline; }
@@ -162,7 +165,7 @@ footer .links a { text-decoration: none; }
 .prose img { max-width: 100%; height: auto; border-radius: 2px; }
 .prose a { text-decoration-color: color-mix(in oklch, var(--red) 50%, transparent); }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
-.prose h2, .prose h3 { scroll-margin-top: 1.5rem; }
+.prose :is(h2, h3, h4) { scroll-margin-top: 1.5rem; }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose pre { line-height: 1.7; }
 .prose :not(pre) > code { overflow-wrap: anywhere; }
@@ -261,7 +264,7 @@ footer .links a { text-decoration: none; }
   .toc a { display: flex; align-items: center; min-height: 44px; }
   .toc li.d3 { font-size: .875rem; }
 }
-.prose :is(h2,h3):has(.section-copy) { position: relative; padding-inline-end: 2.75rem; text-wrap: pretty; }
+.prose :is(h2,h3):has(.section-copy) { position: relative; padding-inline-end: 2.75rem; }
 .section-copy { position: absolute; top: 0; right: 0; min-width: 44px; min-height: 44px; }
 .prose th:first-child:not(:only-child) { min-width: 6em; }
 .prose table:has(th:nth-child(4)) :is(th,td) { min-width: 7em; }
